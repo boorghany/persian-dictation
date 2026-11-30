@@ -326,7 +326,11 @@ Open the Bazaar console in the **built-in browser** pane, not Chrome (the user's
    optional). Review: up to 3 working days, result by email. Status then «در صف انتظار».
 Releases: 0.19.0 (build 20) published 1405/07/27; **1.0.2 (build 24) submitted 2026-10-27** (notes: toolbar with emoji and
 paste, simpler keys and themed icons, keys don't stop dictation, shown words no longer vanish, «علامت تعجب» → !, mid-text
-spacing, no retyping after send, number/password fields open the previous keyboard).
+spacing, no retyping after send, number/password fields open the previous keyboard). 1.0.2 was published 1405/08/05.
+**1.0.5 (build 25) submitted 2026-11-30**: the app closed on launch on Android 9/10 (a tester's report) because the setup
+screen and the keyboard used Android 11-only `WindowInsets.Type` without a version check; now guarded (lint shows no
+`NewApi` errors — run `./gradlew :app:lintDebug` and check for `NewApi` before a release, since our test devices are all
+Android 15). The tester installed the APK and confirmed the fix before submitting.
 
 Build & install: `android/build.sh` → bumps `android/build-number.txt`, runs core tests, builds
 `android/dist/PersianDictation-<versionName>-build<N>.apk`, and `adb install -r`s it if a device is connected.
