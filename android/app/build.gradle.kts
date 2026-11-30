@@ -24,7 +24,7 @@ android {
         minSdk = 28 // InputMethodService.switchToPreviousInputMethod()
         targetSdk = 35
         versionCode = buildNumber
-        versionName = "1.0.2"
+        versionName = "1.0.5"
     }
 
     signingConfigs {

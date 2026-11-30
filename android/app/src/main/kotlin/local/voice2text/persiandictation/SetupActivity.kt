@@ -3,6 +3,7 @@ package local.voice2text.persiandictation
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings as AndroidSettings
 import android.text.InputType
@@ -140,11 +141,18 @@ class SetupActivity : Activity() {
 
         val scroll = ScrollView(this).apply { addView(column) }
         // Edge-to-edge (Android 15): keep content clear of the status bar, navigation bar and keyboard.
+        // WindowInsets.Type is Android 11+; using it unguarded closed the app on launch on Android 9/10
+        // (a user's report, 2026-11-30). Before 11 the window isn't edge-to-edge, so the system's own
+        // layout already keeps the content clear; only the scroll to the try field is needed there.
         scroll.setOnApplyWindowInsetsListener { v, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
-            v.setPadding(0, bars.top, 0, bars.bottom)
             if (tryField.hasFocus()) v.post { scroll.smoothScrollTo(0, tryField.bottom) }
-            WindowInsets.CONSUMED
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+                v.setPadding(0, bars.top, 0, bars.bottom)
+                WindowInsets.CONSUMED
+            } else {
+                v.onApplyWindowInsets(insets)
+            }
         }
         setContentView(scroll)
     }

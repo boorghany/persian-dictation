@@ -234,7 +234,7 @@ class VoiceInputService : InputMethodService() {
             if (bottomInset < 0) bottomInset = navigationBarGuess()
             setPadding(0, 0, 0, bottomInset + px(4))
             setOnApplyWindowInsetsListener { v, insets ->
-                val bottom = insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+                val bottom = navigationBarInset(insets)
                 if (bottom != bottomInset) {
                     AppLog.write("navigation bar inset $bottomInset → $bottom")
                     bottomInset = bottom
@@ -245,9 +245,14 @@ class VoiceInputService : InputMethodService() {
         }.also { render(); updateSubmitKey(); showClipboard() }
     }
 
+    /** Bottom navigation-bar inset. WindowInsets.Type is Android 11+ (unguarded, it crashed the keyboard on 9/10). */
+    private fun navigationBarInset(insets: WindowInsets): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+        else @Suppress("DEPRECATION") insets.systemWindowInsetBottom
+
     /** The system's navigation bar height, the usual bottom inset, so the padding rarely changes later. */
     private fun navigationBarGuess(): Int {
-        window?.window?.decorView?.rootWindowInsets?.let { return it.getInsets(WindowInsets.Type.navigationBars()).bottom }
+        window?.window?.decorView?.rootWindowInsets?.let { return navigationBarInset(it) }
         val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
         return if (id != 0) resources.getDimensionPixelSize(id) else 0
     }
