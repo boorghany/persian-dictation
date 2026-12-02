@@ -500,6 +500,15 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
     }
 
+    /** Persian Dictation: the mic key turns red while listening. */
+    fun setVoiceListening(listening: Boolean) {
+        listOfNotNull(toolbar.findViewWithTag<View>(ToolbarKey.VOICE), pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE))
+            .filterIsInstance<android.widget.ImageView>().forEach {
+                it.clearColorFilter()
+                if (listening) it.setColorFilter(0xFFE53935.toInt()) else Settings.getValues().mColors.setColor(it, ColorType.TOOL_BAR_KEY)
+            }
+    }
+
     fun updateVoiceKey() {
         val show = Settings.getValues().mShowsVoiceInputKey
         toolbar.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show

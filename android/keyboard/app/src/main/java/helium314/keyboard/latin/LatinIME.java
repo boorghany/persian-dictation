@@ -29,6 +29,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.inputmethod.CompletionInfo;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InlineSuggestion;
 import android.view.inputmethod.InlineSuggestionsRequest;
 import android.view.inputmethod.InlineSuggestionsResponse;
@@ -137,6 +138,39 @@ public class LatinIME extends InputMethodService implements
             DictionaryFacilitatorProvider.getDictionaryFacilitator(false);
     private final DictionaryFacilitator mOriginalDictionaryFacilitator = mDictionaryFacilitator;
     final InputLogic mInputLogic = new InputLogic(this, this, mDictionaryFacilitator);
+    // Persian Dictation: the mic key types with Google's speech engine (android/core).
+    final helium314.keyboard.latin.dictation.VoiceDictation mDictation =
+            new helium314.keyboard.latin.dictation.VoiceDictation(new DictationHostImpl());
+    private int mLastSelStart = -1;
+    private int mLastSelEnd = -1;
+
+    private final class DictationHostImpl implements helium314.keyboard.latin.dictation.DictationHost {
+        @NonNull @Override public Context getContext() { return LatinIME.this; }
+        @Override public InputConnection inputConnection() { return getCurrentInputConnection(); }
+        @Override public EditorInfo editorInfo() { return getCurrentInputEditorInfo(); }
+        @Override public void finishKeyboardComposing() { mInputLogic.finishInput(); }
+        @Override public void performEditorActionOrEnter() {
+            final EditorInfo info = getCurrentInputEditorInfo();
+            final InputConnection ic = getCurrentInputConnection();
+            if (ic == null) return;
+            final int action = info == null ? EditorInfo.IME_ACTION_UNSPECIFIED : info.imeOptions & EditorInfo.IME_MASK_ACTION;
+            final boolean noEnterAction = info != null && (info.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
+            if (info != null && info.actionId != 0 && info.actionLabel != null) ic.performEditorAction(info.actionId);
+            else if (!noEnterAction && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED)
+                ic.performEditorAction(action);
+            else ic.commitText("\n", 1);
+        }
+        @Override public void showListening(boolean listening) {
+            if (hasSuggestionStripView()) mSuggestionStripView.setVoiceListening(listening);
+        }
+    }
+
+    /** Before the keyboard itself edits the text while dictation is on: leave the utterance in place and resync. */
+    private void beforeKeyboardEditDuringDictation() {
+        if (!mDictation.isActive()) return;
+        mDictation.beforeKeyboardEdit();
+        mInputLogic.resyncAfterExternalEdit(mLastSelStart, mLastSelEnd);
+    }
 
     // TODO: Move these {@link View}s to {@link KeyboardSwitcher}.
     private View mInputView;
@@ -705,6 +739,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onDestroy() {
+        mDictation.cancel();
         mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
@@ -1053,6 +1088,7 @@ public class LatinIME extends InputMethodService implements
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
         Log.i(TAG, "onFinishInputView");
+        mDictation.cancel();
         cleanupInternalStateForFinishInput();
     }
 
@@ -1074,6 +1110,14 @@ public class LatinIME extends InputMethodService implements
                                   final int composingSpanStart, final int composingSpanEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd);
+        mLastSelStart = newSelStart;
+        mLastSelEnd = newSelEnd;
+        if (mDictation.isActive()) {
+            // Dictation's interim text is composing text the keyboard must not take over; the keyboard's state is
+            // brought up to date before its next edit (beforeKeyboardEditDuringDictation) or when dictation ends.
+            mHandler.cancelUpdateSuggestionStrip();
+            return;
+        }
         if (DebugFlags.DEBUG_ENABLED) {
             Log.i(TAG, "onUpdateSelection: oss=" + oldSelStart + ", ose=" + oldSelEnd
                     + ", nss=" + newSelStart + ", nse=" + newSelEnd
@@ -1429,8 +1473,12 @@ public class LatinIME extends InputMethodService implements
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
-            mRichImm.switchToShortcutIme(this);
+            if (mDictation.isActive()) mInputLogic.resyncAfterExternalEdit(mLastSelStart, mLastSelEnd);
+            mDictation.toggle();
+            if (!mDictation.isActive()) mInputLogic.resyncAfterExternalEdit(mLastSelStart, mLastSelEnd);
+            return;
         }
+        beforeKeyboardEditDuringDictation();
         final InputTransaction completeInputTransaction =
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event,
                         mKeyboardSwitcher.getKeyboardCapsMode(),
@@ -1441,6 +1489,7 @@ public class LatinIME extends InputMethodService implements
 
     public void onTextInput(@Nullable String rawText) {
         if (rawText == null) return;
+        beforeKeyboardEditDuringDictation();
         // TODO: have the keyboard pass the correct key code when we need it.
         Event event = Event.createSoftwareTextEvent(rawText, KeyCode.MULTIPLE_CODE_POINTS, null);
         InputTransaction completeInputTransaction = mInputLogic.onTextInput(mSettings.getCurrent(),
@@ -1451,6 +1500,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     public void onStartBatchInput() {
+        beforeKeyboardEditDuringDictation();
         mInputLogic.onStartBatchInput(mSettings.getCurrent(), mKeyboardSwitcher, mHandler);
         mGestureConsumer.onGestureStarted(mRichImm.getCurrentSubtypeLocale(), mKeyboardSwitcher.getKeyboard());
     }
@@ -1553,6 +1603,7 @@ public class LatinIME extends InputMethodService implements
     // interface
     @Override
     public void pickSuggestionManually(final SuggestedWordInfo suggestionInfo) {
+        beforeKeyboardEditDuringDictation();
         final InputTransaction completeInputTransaction = mInputLogic.onPickSuggestionManually(
                 mSettings.getCurrent(), suggestionInfo,
                 mKeyboardSwitcher.getKeyboardCapsMode(),

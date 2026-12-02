@@ -1,2 +1,6 @@
 include ':app'
 include ':tools:make-emoji-keys'
+
+// Persian Dictation: the Google speech engine shared with the voice-only app and the Mac replay tool.
+include ':core'
+project(':core').projectDir = file('../core')

@@ -2176,6 +2176,13 @@ public final class InputLogic {
      * @param clearSuggestionStrip whether this method should clear the suggestion strip.
      */
     // TODO: how is this different from startInput ?!
+    /** Persian Dictation: text was written behind the keyboard's back (voice input); forget the cached state. */
+    public void resyncAfterExternalEdit(final int selStart, final int selEnd) {
+        if (selStart < 0) return;
+        mSpaceState = SpaceState.NONE;
+        resetEntireInputState(selStart, selEnd, true);
+    }
+
     private void resetEntireInputState(final int newSelStart, final int newSelEnd,
             final boolean clearSuggestionStrip) {
         final boolean shouldFinishComposition = mWordComposer.isComposingWord();

@@ -1,4 +1,5 @@
 import com.android.build.api.variant.ApplicationVariant
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -6,24 +7,43 @@ plugins {
     kotlin("plugin.compose") version "2.4.0"
 }
 
+// Persian Dictation: release key (Cafe Bazaar), git-ignored in android/signing/; see CLAUDE.md.
+val releaseKey = rootProject.file("../signing/keystore.properties").takeIf { it.exists() }?.let { f ->
+    Properties().apply { f.inputStream().use { load(it) } }
+}
+
 android {
     compileSdk = 37
+    buildToolsVersion = "37.0.0" // Persian Dictation: the build-tools installed here
 
     defaultConfig {
-        applicationId = "helium314.keyboard"
+        // Persian Dictation's Cafe Bazaar id. Release builds get ".preview" (below) while the full keyboard
+        // is being built, so they install next to the published voice-only app.
+        applicationId = "ir.boorghany.persiandictation"
         minSdk = 21
         targetSdk = 37
-        versionCode = 4201
-        versionName = "4.2"
+        versionCode = (findProperty("buildNumber") as String?)?.toInt() ?: 26
+        versionName = "1.1.0"
         ndk {
             abiFilters.clear()
-            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+            abiFilters.addAll(listOf("arm64-v8a")) // the phones and emulator we test on
         }
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
 
+    signingConfigs {
+        if (releaseKey != null) create("bazaar") {
+            storeFile = rootProject.file("../signing/" + releaseKey.getProperty("storeFile").substringAfterLast('/'))
+            storePassword = releaseKey.getProperty("storePassword")
+            keyAlias = releaseKey.getProperty("keyAlias")
+            keyPassword = releaseKey.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            applicationIdSuffix = ".preview"
+            signingConfig = signingConfigs.findByName("bazaar")
             isMinifyEnabled = true
             isShrinkResources = false
             isDebuggable = false
@@ -66,7 +86,7 @@ android {
             }
             variant.outputs.forEach { output ->
                 if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
-                    output.outputFileName = "HeliBoard_${defaultConfig.versionName}-${variant.buildType}.apk"
+                    output.outputFileName = "PersianKeyboard-${defaultConfig.versionName}-build${defaultConfig.versionCode}-${variant.buildType}.apk"
                 }
             }
         }
@@ -116,6 +136,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core")) // Persian Dictation's Google speech engine
     // androidx
     implementation("androidx.core:core-ktx:1.17.0") // 1.18.0 requires minSdk 23
     implementation("androidx.recyclerview:recyclerview:1.4.0")

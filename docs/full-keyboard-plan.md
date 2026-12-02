@@ -40,7 +40,31 @@ raw touch events along a path through the key centres, with small jitter and slo
 | C. Write our own keyboard | MIT | Largest, and no swipe | The closed gesture library expects the LatinIME Java/JNI interface, so our own keyboard could not use it. |
 
 With option A, the Android app (or the whole repo) moves from MIT to GPL-3.0. The voice engine is our own
-code, so the user can relicense it. The source is already public, which GPL requires. This decision is the user's.
+code, so the user can relicense it. The source is already public, which GPL requires.
+
+**Decided 2026-12-02: option A.** The user agreed that the Android keyboard becomes GPL-3.0. HeliBoard v4.2 is in
+`android/keyboard/` (git subtree, its `LICENSE` and notices kept); our engine in `android/core` stays MIT and is
+used by the GPL keyboard, which MIT allows.
+
+## Status of the first preview (branch `full-keyboard`, 2026-12-03)
+
+- Builds `android/keyboard` with `:core`; release-signed with our key. applicationId `ir.boorghany.persiandictation`
+  with a `.preview` suffix for now, so the preview installs next to the published voice-only keyboard. Name
+  "Persian Keyboard (preview)", version 1.1.0, arm64 only.
+- Mic key pinned on the suggestion strip by default (red while listening), hidden in password and email fields.
+  Code: `helium314/keyboard/latin/dictation/VoiceDictation.kt` plus small hooks in `LatinIME`, `InputLogic`,
+  `InputAttributes`, `ToolbarUtils` and `SuggestionStripView`, all marked "Persian Dictation".
+- Persian dictionary bundled as `assets/dicts/main_fa.dict` (`main_fa_ir__experimental.dict` from
+  codeberg.org/Helium314/aosp-dictionaries, CC BY 4.0).
+- Build from a path without spaces: ndk-build (make) fails on "Persian Dictation" ("APP_BUILD_SCRIPT points to an
+  unknown file"), so copy `android/{keyboard,core,signing}` elsewhere and build there. Needs NDK 28.0.13004108 and
+  build-tools 37.0.0; Gradle with `-I ~/.gradle/myket-mirror.init.gradle`.
+- Emulator test 2026-12-03 (pd35, gesture library added by hand): swipe bench 59/60; mic key with
+  `test-input.wav` (Android/data/<package>/files) typed the expected «غیر از متن پیامک می‌خوام یه شماره یا»; a word
+  swiped while listening was typed once, no duplicates; log has no dictated text.
+- Test hook: `test-input.wav` in the app's external files folder replaces the microphone (as in the voice-only app).
+- Not yet: the voice-only mode, `ShownText`, submit waiting for the last final, setup screen, dev-mode recordings,
+  the mic key's exact place (top left).
 
 ## Decision 2: other choices to confirm
 

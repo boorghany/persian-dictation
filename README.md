@@ -29,4 +29,6 @@ only while you are dictating. This project is not affiliated with or endorsed by
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except `android/keyboard/`: the full Android keyboard (in progress, branch `full-keyboard`) is a fork of
+[HeliBoard](https://github.com/Helium314/HeliBoard) and is GPL-3.0 (see `android/keyboard/LICENSE`). Its bundled Persian
+dictionary comes from [Helium314/aosp-dictionaries](https://codeberg.org/Helium314/aosp-dictionaries) (CC BY 4.0).
