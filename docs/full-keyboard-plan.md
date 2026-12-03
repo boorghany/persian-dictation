@@ -63,6 +63,16 @@ used by the GPL keyboard, which MIT allows.
   `test-input.wav` (Android/data/<package>/files) typed the expected «غیر از متن پیامک می‌خوام یه شماره یا»; a word
   swiped while listening was typed once, no duplicates; log has no dictated text.
 - Test hook: `test-input.wav` in the app's external files folder replaces the microphone (as in the voice-only app).
+- 1.1.1 (build 27, the user's feedback on build 26):
+  - On the first start, Persian (selected), the system languages and English are enabled. They are saved as
+    ordinary entries, so each can be turned off later (`SubtypeSettings.loadEnabledSubtypes`). Before, only the
+    system languages were enabled.
+  - "Gesture typing" is always in the main settings. Without the library, the screen offers to load it.
+    Before, the loader was hidden under Advanced.
+  - The UI already follows the system language (HeliBoard has a Persian translation; checked on the emulator in fa-IR).
+    The app name, settings title and spell-checker name are now ours, in Persian on a Persian phone.
+  - Key font: HeliBoard can load a font file (Appearance → «تنظیم قلم دلخواه از فایل»). IRANYekan is a paid
+    font from fontiran.com ("all rights reserved"), so it can't be bundled in this public GPL app.
 - Not yet: the voice-only mode, `ShownText`, submit waiting for the last final, setup screen, dev-mode recordings,
   the mic key's exact place (top left).
 

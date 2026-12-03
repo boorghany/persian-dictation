@@ -249,6 +249,19 @@ object SubtypeSettings {
     // requires loadResourceSubtypes to be called before
     private fun loadEnabledSubtypes(context: Context) {
         val prefs = context.prefs()
+        // Persian Dictation: on the first start, Persian (selected), the system languages and English are enabled
+        // as ordinary entries, so each can be turned off later in Languages.
+        if (!prefs.contains(Settings.PREF_ENABLED_SUBTYPES)) {
+            val persian = resourceSubtypesByLocale[Locale.forLanguageTag("fa")]?.firstOrNull()
+            val english = resourceSubtypesByLocale[Locale.US]?.firstOrNull()
+            val first = (listOfNotNull(persian) + getDefaultEnabledSubtypes() + listOfNotNull(english))
+                .distinctBy { it.locale() }.map { it.toSettingsSubtype() }
+            prefs.edit {
+                putString(Settings.PREF_ENABLED_SUBTYPES, createPrefSubtypes(first))
+                if (persian != null && !prefs.contains(Settings.PREF_SELECTED_SUBTYPE))
+                    putString(Settings.PREF_SELECTED_SUBTYPE, persian.toSettingsSubtype().toPref())
+            }
+        }
         val settingsSubtypes = createSettingsSubtypes(prefs.getString(Settings.PREF_ENABLED_SUBTYPES, Defaults.PREF_ENABLED_SUBTYPES)!!)
         for (settingsSubtype in settingsSubtypes) {
             if (settingsSubtype.isAdditionalSubtype(prefs)) {

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian Dictation: the app's name in Persian, so a Persian phone shows it in Persian. -->
+<resources>
+    <string name="english_ime_name">کیبورد فارسی (پیش‌نمایش)</string>
+</resources>

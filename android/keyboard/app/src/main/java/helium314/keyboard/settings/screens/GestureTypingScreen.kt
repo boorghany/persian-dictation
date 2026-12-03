@@ -18,6 +18,7 @@ import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.preferences.SliderPreference
 import helium314.keyboard.settings.preferences.SwitchPreference
@@ -35,8 +36,19 @@ fun GestureTypingScreen(
     if ((b?.value ?: 0) < 0)
         Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
     val gestureFloatingPreviewEnabled = prefs.getBoolean(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT, Defaults.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
+    // Persian Dictation: the screen is always reachable; it starts with loading the library, and the
+    // other settings appear once a library is loaded.
+    if (!JniUtils.sHaveGestureLib) {
+        SearchSettingsScreen(
+            onClickBack = onClickBack,
+            title = stringResource(R.string.settings_screen_gesture),
+            settings = listOf(SettingsWithoutKey.LOAD_GESTURE_LIB)
+        )
+        return
+    }
     val gestureEnabled = prefs.getBoolean(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT)
     val items = listOf(
+        SettingsWithoutKey.LOAD_GESTURE_LIB,
         Settings.PREF_GESTURE_INPUT,
         if (gestureEnabled)
             Settings.PREF_GESTURE_PREVIEW_TRAIL else null,
