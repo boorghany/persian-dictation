@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Persian Dictation: the app's name (translated in values-fa). -->
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="english_ime_name" tools:ignore="MissingTranslation">Persian Keyboard (preview)</string>
+<!-- Persian Dictation: our strings (translated in values-fa). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="english_ime_name">Persian Keyboard (preview)</string>
+    <string name="pd_swipe_enable">Turn on swipe typing</string>
+    <string name="pd_swipe_enable_summary">Downloads the gesture library (about 1 MB) after you agree</string>
+    <string name="pd_swipe_consent">Swipe typing needs Google\'s gesture library, which can\'t be included in this app. With your permission it is downloaded from GitHub (about 1 MB), its SHA-256 fingerprint is checked against the fixed value, and it is installed. The settings then reopen.</string>
+    <string name="pd_swipe_download">Download</string>
+    <string name="pd_swipe_downloading">Downloading…</string>
+    <string name="pd_swipe_failed">The library could not be downloaded, or the downloaded file did not match the expected fingerprint, so nothing was installed. Check the internet connection and try again.</string>
 </resources>

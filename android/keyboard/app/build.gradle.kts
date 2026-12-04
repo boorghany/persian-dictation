@@ -22,8 +22,8 @@ android {
         applicationId = "ir.boorghany.persiandictation"
         minSdk = 21
         targetSdk = 37
-        versionCode = (findProperty("buildNumber") as String?)?.toInt() ?: 27
-        versionName = "1.1.1"
+        versionCode = (findProperty("buildNumber") as String?)?.toInt() ?: 28
+        versionName = "1.1.2"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("arm64-v8a")) // the phones and emulator we test on

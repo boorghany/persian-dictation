@@ -112,6 +112,8 @@ import androidx.core.content.ContextCompat;
 public class LatinIME extends InputMethodService implements
         SuggestionStripView.Listener, SuggestionStripViewAccessor,
         DictionaryFacilitator.DictionaryInitializationListener {
+    /** Persian Dictation: true while this keyboard's service exists in this process (see onCreate). */
+    public static volatile boolean sServiceRunning = false;
     static final String TAG = LatinIME.class.getSimpleName();
     private static final boolean TRACE = false;
 
@@ -581,6 +583,9 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onCreate() {
+        // Persian Dictation: the system runs only the selected keyboard, so a running service means "current"
+        // (the setup wizard's step 2 uses it where the system setting it reads is hidden, e.g. HyperOS).
+        sServiceRunning = true;
         mSettings.startListener();
         KeyboardIconsSet.Companion.getInstance().loadIcons(this);
         mRichImm = RichInputMethodManager.getInstance();
@@ -739,6 +744,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onDestroy() {
+        sServiceRunning = false;
         mDictation.cancel();
         mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();

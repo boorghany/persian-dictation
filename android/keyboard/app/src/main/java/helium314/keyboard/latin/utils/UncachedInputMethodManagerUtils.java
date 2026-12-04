@@ -7,6 +7,7 @@
 package helium314.keyboard.latin.utils;
 
 import android.content.Context;
+import android.os.Build;
 import android.provider.Settings;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
@@ -48,9 +49,18 @@ public final class UncachedInputMethodManagerUtils {
     public static boolean isThisImeCurrent(final Context context,
             final InputMethodManager imm) {
         final InputMethodInfo imi = getInputMethodInfoOf(context.getPackageName(), imm);
+        if (imi == null) return false;
         final String currentImeId = Settings.Secure.getString(
                 context.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
-        return imi != null && imi.getId().equals(currentImeId);
+        if (imi.getId().equals(currentImeId)) return true;
+        // Persian Dictation: HyperOS doesn't show apps this setting, so the setup wizard never left step 2.
+        // Also ask the system directly (Android 14+), and count our running keyboard service, which the
+        // system starts only for the selected keyboard.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            final InputMethodInfo current = imm.getCurrentInputMethodInfo();
+            if (current != null && imi.getId().equals(current.getId())) return true;
+        }
+        return helium314.keyboard.latin.LatinIME.sServiceRunning;
     }
 
     /**

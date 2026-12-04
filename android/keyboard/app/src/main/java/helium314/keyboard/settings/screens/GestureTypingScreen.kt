@@ -21,6 +21,7 @@ import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.preferences.SliderPreference
+import helium314.keyboard.settings.preferences.gestureLibDownloadAvailable
 import helium314.keyboard.settings.preferences.SwitchPreference
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.settings.initPreview
@@ -42,7 +43,7 @@ fun GestureTypingScreen(
         SearchSettingsScreen(
             onClickBack = onClickBack,
             title = stringResource(R.string.settings_screen_gesture),
-            settings = listOf(SettingsWithoutKey.LOAD_GESTURE_LIB)
+            settings = listOf(if (gestureLibDownloadAvailable()) SettingsWithoutKey.DOWNLOAD_GESTURE_LIB else SettingsWithoutKey.LOAD_GESTURE_LIB)
         )
         return
     }

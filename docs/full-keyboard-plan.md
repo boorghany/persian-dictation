@@ -71,6 +71,14 @@ used by the GPL keyboard, which MIT allows.
     Before, the loader was hidden under Advanced.
   - The UI already follows the system language (HeliBoard has a Persian translation; checked on the emulator in fa-IR).
     The app name, settings title and spell-checker name are now ours, in Persian on a Persian phone.
+  - 1.1.2 (build 28): with no library, the Gesture typing screen offers «روشن کردن تایپ اشاره‌ای (سوایپ)». After the
+    person agrees in one dialog, the arm64 library is downloaded from a fixed commit of erkserkserks/openboard
+    (raw.githubusercontent.com, then jsDelivr, then github.com), its SHA-256 must equal HeliBoard's pinned value or it
+    is not installed, and the settings reopen with swipe on (`DownloadGestureLibPreference.kt`). HeliBoard's
+    gesture-data-gathering prompt and menu are turned off. Setup wizard step 2 never advanced on the user's HyperOS
+    phone: it reads only `Settings.Secure.DEFAULT_INPUT_METHOD`; now it also asks `getCurrentInputMethodInfo()`
+    (Android 14+) and counts our running IME service (`LatinIME.sServiceRunning`). Emulator: download, checksum,
+    reopen and the wizard all OK; HyperOS still to be confirmed by the user.
   - Key font: HeliBoard can load a font file (Appearance → «تنظیم قلم دلخواه از فایل»). IRANYekan is a paid
     font from fontiran.com ("all rights reserved"), so it can't be bundled in this public GPL app.
 - Not yet: the voice-only mode, `ShownText`, submit waiting for the last final, setup screen, dev-mode recordings,

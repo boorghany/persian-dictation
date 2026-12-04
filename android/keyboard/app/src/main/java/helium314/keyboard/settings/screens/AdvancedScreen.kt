@@ -43,6 +43,7 @@ import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.settings.dialogs.TextInputDialog
 import helium314.keyboard.settings.preferences.BackupRestorePreference
 import helium314.keyboard.settings.preferences.LoadGestureLibPreference
+import helium314.keyboard.settings.preferences.DownloadGestureLibPreference
 import helium314.keyboard.settings.preferences.TextInputPreference
 import helium314.keyboard.latin.utils.previewDark
 import androidx.core.content.edit
@@ -279,6 +280,10 @@ fun createAdvancedSettings(context: Context) = listOf(
     },
     Setting(context, SettingsWithoutKey.LOAD_GESTURE_LIB, R.string.load_gesture_library, R.string.load_gesture_library_summary) {
         LoadGestureLibPreference(it)
+    },
+    // Persian Dictation: shown on the Gesture typing screen while no library is loaded
+    Setting(context, SettingsWithoutKey.DOWNLOAD_GESTURE_LIB, R.string.pd_swipe_enable, R.string.pd_swipe_enable_summary) {
+        DownloadGestureLibPreference(it)
     },
 )
 
