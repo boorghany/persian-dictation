@@ -64,6 +64,23 @@ public final class UncachedInputMethodManagerUtils {
     }
 
     /**
+     * Persian Dictation: what each "is this keyboard current" signal says, for a line in the setup wizard
+     * (no personal data: keyboard package names, a flag and the Android version only).
+     */
+    public static String currentImeDiagnostics(final Context context, final InputMethodManager imm) {
+        final InputMethodInfo imi = getInputMethodInfoOf(context.getPackageName(), imm);
+        final String secure = Settings.Secure.getString(context.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
+        String current = "n/a";
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            final InputMethodInfo c = imm.getCurrentInputMethodInfo();
+            current = c == null ? "null" : c.getPackageName();
+        }
+        final String securePkg = secure == null ? "null" : secure.split("/")[0];
+        return "ours=" + (imi == null ? "not found" : "ok") + " · setting=" + securePkg + " · current=" + current
+                + " · service=" + helium314.keyboard.latin.LatinIME.sServiceRunning + " · sdk=" + Build.VERSION.SDK_INT;
+    }
+
+    /**
      * Get {@link InputMethodInfo} of the IME specified by the package name.
      * CAVEAT: This may cause a round trip IPC.
      *

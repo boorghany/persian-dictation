@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -48,23 +47,27 @@ private val SOURCES = mapOf(
 
 fun gestureLibDownloadAvailable() = SOURCES.containsKey(Build.SUPPORTED_ABIS[0])
 
+/** State of the swipe-library download, shared by the settings entry and the setup wizard. */
+class GestureLibDownload {
+    var asking by mutableStateOf(false)
+    var busy by mutableStateOf(false)
+    var failed by mutableStateOf(false)
+    fun ask() { if (!busy) asking = true }
+}
+
 @Composable
-fun DownloadGestureLibPreference(setting: Setting) {
+fun rememberGestureLibDownload() = remember { GestureLibDownload() }
+
+/** The consent dialog and, if the download fails, the error; on success the settings reopen with swipe on. */
+@Composable
+fun GestureLibDownloadDialogs(d: GestureLibDownload) {
     val ctx = LocalContext.current
-    var asking by rememberSaveable { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    Preference(
-        name = setting.title,
-        description = if (busy) stringResource(R.string.pd_swipe_downloading) else setting.description,
-        onClick = { if (!busy) asking = true }
-    )
-    if (asking) {
+    if (d.asking) {
         ConfirmationDialog(
-            onDismissRequest = { asking = false },
+            onDismissRequest = { d.asking = false },
             onConfirmed = {
-                asking = false
-                busy = true
+                d.asking = false
+                d.busy = true
                 val main = Handler(Looper.getMainLooper())
                 Thread {
                     val ok = runCatching { downloadAndInstall(ctx.filesDir) }.onFailure { Log.w(TAG, "download failed: $it") }.isSuccess
@@ -77,8 +80,8 @@ fun DownloadGestureLibPreference(setting: Setting) {
                             if (launch != null) ctx.startActivity(Intent.makeRestartActivityTask(launch))
                             Runtime.getRuntime().exit(0)
                         } else {
-                            busy = false
-                            failed = true
+                            d.busy = false
+                            d.failed = true
                         }
                     }
                 }.start()
@@ -88,7 +91,18 @@ fun DownloadGestureLibPreference(setting: Setting) {
             confirmButtonText = stringResource(R.string.pd_swipe_download),
         )
     }
-    if (failed) InfoDialog(stringResource(R.string.pd_swipe_failed)) { failed = false }
+    if (d.failed) InfoDialog(stringResource(R.string.pd_swipe_failed)) { d.failed = false }
+}
+
+@Composable
+fun DownloadGestureLibPreference(setting: Setting) {
+    val d = rememberGestureLibDownload()
+    Preference(
+        name = setting.title,
+        description = if (d.busy) stringResource(R.string.pd_swipe_downloading) else setting.description,
+        onClick = { d.ask() }
+    )
+    GestureLibDownloadDialogs(d)
 }
 
 /** Downloads from the first source that answers with the pinned file and installs it read-only. */

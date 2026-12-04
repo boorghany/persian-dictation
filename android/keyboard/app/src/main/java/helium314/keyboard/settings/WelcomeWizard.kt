@@ -12,6 +12,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -32,6 +36,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,6 +57,9 @@ import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.UncachedInputMethodManagerUtils
 import helium314.keyboard.latin.utils.previewDark
+import helium314.keyboard.settings.preferences.GestureLibDownloadDialogs
+import helium314.keyboard.settings.preferences.gestureLibDownloadAvailable
+import helium314.keyboard.settings.preferences.rememberGestureLibDownload
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -69,6 +78,16 @@ fun WelcomeWizard(
     }
     var step by rememberSaveable { mutableIntStateOf(determineStep()) }
     val scope = rememberCoroutineScope { Dispatchers.IO }
+    // Persian Dictation: swipe can be turned on here (download after consent), and step 2 shows what each
+    // "is this keyboard selected" check says, since on the user's HyperOS phone it never moved on.
+    val swipe = rememberGestureLibDownload()
+    var imeDiagnostics by remember { mutableStateOf("") }
+    LaunchedEffect(step) {
+        while (step == 2) {
+            imeDiagnostics = UncachedInputMethodManagerUtils.currentImeDiagnostics(ctx, imm)
+            delay(1000)
+        }
+    }
     LaunchedEffect(step) {
         if (step == 2)
             scope.launch {
@@ -128,6 +147,19 @@ fun WelcomeWizard(
             Text(actionText, Modifier.weight(1f))
         }
     }
+    @Composable fun swipeRow() {
+        if (JniUtils.sHaveGestureLib || !gestureLibDownloadAvailable()) return
+        Spacer(Modifier.height(4.dp))
+        Row(
+            Modifier.clickable { swipe.ask() }
+                .background(color = stepBackgroundColor)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(painterResource(R.drawable.ic_settings_gesture), null, Modifier.padding(end = 6.dp).size(32.dp), tint = textColor)
+            Text(stringResource(if (swipe.busy) R.string.pd_swipe_downloading else R.string.pd_swipe_enable), Modifier.weight(1f))
+        }
+    }
     @Composable fun steps() {
         if (step == 0)
             Step0 { step = 1 }
@@ -173,6 +205,9 @@ fun WelcomeWizard(
                         )
                         Text(stringResource(R.string.setup_step3_action), Modifier.weight(1f))
                     }
+                    swipeRow()
+                    Text(imeDiagnostics, style = MaterialTheme.typography.bodySmall, color = textColorDim,
+                        modifier = Modifier.padding(top = 8.dp))
                 } else { // step 3
                     Step(
                         step,
@@ -197,7 +232,9 @@ fun WelcomeWizard(
                         )
                         Text(stringResource(R.string.setup_finish_action), Modifier.weight(1f))
                     }
+                    swipeRow()
                 }
+                GestureLibDownloadDialogs(swipe)
             }
     }
     Surface {
@@ -219,9 +256,17 @@ fun WelcomeWizard(
                         }
                     }
                 else
-                    Column {
-                        bigText()
-                        steps()
+                    // Persian Dictation: scrolls when the steps don't fit (the swipe row and diagnostics line),
+                    // centred as before when they do
+                    BoxWithConstraints {
+                        val minHeight = maxHeight
+                        Column(
+                            Modifier.verticalScroll(rememberScrollState()).heightIn(min = minHeight),
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            bigText()
+                            steps()
+                        }
                     }
             }
         }

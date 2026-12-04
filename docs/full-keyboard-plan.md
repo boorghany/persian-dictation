@@ -79,6 +79,9 @@ used by the GPL keyboard, which MIT allows.
     phone: it reads only `Settings.Secure.DEFAULT_INPUT_METHOD`; now it also asks `getCurrentInputMethodInfo()`
     (Android 14+) and counts our running IME service (`LatinIME.sServiceRunning`). Emulator: download, checksum,
     reopen and the wizard all OK; HyperOS still to be confirmed by the user.
+  - 1.1.3 (build 29): the setup wizard offers the swipe download in steps 2 and 3 (shared `GestureLibDownload`), scrolls
+    when its rows don't fit, and step 2 shows a diagnostics line (`currentImeDiagnostics`: secure setting,
+    getCurrentInputMethodInfo, service flag, SDK) because build 28 still didn't leave step 2 on the user's HyperOS phone.
   - Key font: HeliBoard can load a font file (Appearance → «تنظیم قلم دلخواه از فایل»). IRANYekan is a paid
     font from fontiran.com ("all rights reserved"), so it can't be bundled in this public GPL app.
 - Not yet: the voice-only mode, `ShownText`, submit waiting for the last final, setup screen, dev-mode recordings,
