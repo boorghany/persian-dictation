@@ -51,15 +51,17 @@ import java.util.Locale
 fun AboutScreen(
     onClickBack: () -> Unit,
 ) {
-    val items = listOf(
+    // Persian Dictation: what concerns this app; HeliBoard's wiki, community and hidden features only in debug builds
+    val items = listOfNotNull(
         SettingsWithoutKey.APP,
         SettingsWithoutKey.VERSION,
         SettingsWithoutKey.LICENSE,
-        SettingsWithoutKey.HIDDEN_FEATURES,
-        SettingsWithoutKey.GITHUB_WIKI,
-        SettingsWithoutKey.COMMUNITY_LINKS,
+        SettingsWithoutKey.FONT_LICENCE,
         SettingsWithoutKey.GITHUB,
         SettingsWithoutKey.SAVE_LOG,
+        if (BuildConfig.DEBUG) SettingsWithoutKey.HIDDEN_FEATURES else null,
+        if (BuildConfig.DEBUG) SettingsWithoutKey.GITHUB_WIKI else null,
+        if (BuildConfig.DEBUG) SettingsWithoutKey.COMMUNITY_LINKS else null,
     )
     SearchSettingsScreen(
         onClickBack = onClickBack,
@@ -95,7 +97,7 @@ fun createAboutSettings(context: Context) = listOf(
             icon = R.drawable.ic_settings_about_version
         )
     },
-    Setting(context, SettingsWithoutKey.LICENSE, R.string.license, R.string.gnu_gpl) {
+    Setting(context, SettingsWithoutKey.LICENSE, R.string.license, R.string.pd_license_summary) { // Persian Dictation: summary
         val ctx = LocalContext.current
         Preference(
             name = it.title,
@@ -107,6 +109,24 @@ fun createAboutSettings(context: Context) = listOf(
                 ctx.startActivity(intent)
             },
             icon = R.drawable.ic_settings_about_license
+        )
+    },
+    // Persian Dictation: the bundled Vazirmatn font and its SIL Open Font License (assets/fonts/OFL.txt)
+    Setting(context, SettingsWithoutKey.FONT_LICENCE, R.string.pd_font_licence_title, R.string.pd_font_licence_summary) {
+        val ctx = LocalContext.current
+        Preference(
+            name = it.title,
+            description = it.description,
+            onClick = {
+                val text = runCatching { ctx.assets.open("fonts/OFL.txt").use { s -> s.reader().readText() } }.getOrDefault("")
+                AlertDialog.Builder(ctx)
+                    .setIcon(R.drawable.ic_settings_about_license)
+                    .setTitle(R.string.pd_font_licence_title)
+                    .setMessage(text)
+                    .setPositiveButton(R.string.dialog_close, null)
+                    .show()
+            },
+            icon = R.drawable.ic_settings_appearance
         )
     },
     Setting(context, SettingsWithoutKey.HIDDEN_FEATURES, R.string.hidden_features_title, R.string.hidden_features_summary) {
@@ -161,14 +181,15 @@ fun createAboutSettings(context: Context) = listOf(
             icon = R.drawable.ic_settings_about_community
         )
      },
-    Setting(context, SettingsWithoutKey.GITHUB, R.string.about_github_link) {
+    Setting(context, SettingsWithoutKey.GITHUB, R.string.pd_source_link) {
         val ctx = LocalContext.current
         Preference(
             name = it.title,
             description = it.description,
             onClick = {
                 val intent = Intent()
-                intent.data = Links.GITHUB.toUri()
+                // Persian Dictation: this app's source (GPL source offer), was Links.GITHUB (HeliBoard)
+                intent.data = "https://github.com/boorghany/persian-dictation".toUri()
                 intent.action = Intent.ACTION_VIEW
                 ctx.startActivity(intent)
             },

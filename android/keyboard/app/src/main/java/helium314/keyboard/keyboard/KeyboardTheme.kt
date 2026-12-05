@@ -155,25 +155,30 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 THEME_LIGHT -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    ContextCompat.getColor(context, R.color.gesture_trail_color_lxx_light),
+                    // Persian Dictation: the strong accent (was gesture_trail_color_lxx_light, a pale
+                    // system_accent1_200 on Android 12+, which left a washed-out action key with a white icon)
+                    ContextCompat.getColor(context, R.color.accent),
                     ContextCompat.getColor(context, R.color.keyboard_background_lxx_light_border),
                     ContextCompat.getColor(context, R.color.key_background_normal_lxx_light_border),
                     ContextCompat.getColor(context, R.color.key_background_functional_lxx_light_border),
                     ContextCompat.getColor(context, R.color.key_background_normal_lxx_light_border),
                     ContextCompat.getColor(context, R.color.key_text_color_lxx_light),
                     ContextCompat.getColor(context, R.color.key_hint_letter_color_lxx_light),
+                    spaceBarText = "#5F6368".toColorInt(), // Persian Dictation: readable space-bar label
                     keyboardBackground = backgroundImage
                 )
+                // Persian Dictation: neutral Gboard-like dark palette (was blue-grey #263238 / #364248 / #2d393f)
                 THEME_DARK -> DefaultColors(
                     themeStyle,
                     hasBorders,
                     ContextCompat.getColor(context, R.color.gesture_trail_color_lxx_dark),
-                    "#263238".toColorInt(),
-                    "#364248".toColorInt(),
-                    "#2d393f".toColorInt(),
-                    "#364248".toColorInt(),
-                    ContextCompat.getColor(context, R.color.key_text_color_lxx_dark),
-                    ContextCompat.getColor(context, R.color.key_hint_letter_color_lxx_dark),
+                    "#202124".toColorInt(),
+                    "#3C4043".toColorInt(),
+                    "#2D2E31".toColorInt(),
+                    "#3C4043".toColorInt(),
+                    "#E8EAED".toColorInt(),
+                    "#9AA0A6".toColorInt(),
+                    spaceBarText = "#9AA0A6".toColorInt(),
                     keyboardBackground = backgroundImage
                 )
                 THEME_HOLO_WHITE -> DefaultColors(

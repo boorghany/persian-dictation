@@ -8,6 +8,7 @@ package helium314.keyboard.keyboard.internal;
 
 import android.content.Context;
 import android.graphics.Rect;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -55,7 +56,11 @@ public class KeyPreviewView extends TextView {
         setTextColor(drawParams.mPreviewTextColor);
         setTextSize(TypedValue.COMPLEX_UNIT_PX, key.selectPreviewTextSize(drawParams)
                 * Settings.getValues().mFontSizeMultiplier);
-        KeyboardTypeface.applyToTextView(this, key.getPreviewLabel(), key.selectPreviewTypeface(drawParams));
+        // Persian Dictation: the preview uses Vazirmatn Medium (mono-space keys stay mono-space)
+        final Typeface previewTypeface = key.selectPreviewTypeface(drawParams);
+        setTypeface(previewTypeface == Typeface.MONOSPACE
+                ? KeyboardTypeface.resolve(key.getPreviewLabel(), previewTypeface)
+                : KeyboardTypeface.resolveMedium(key.getPreviewLabel()));
         // TODO Should take care of temporaryShiftLabel here.
         setTextAndScaleX(key.getPreviewLabel());
     }

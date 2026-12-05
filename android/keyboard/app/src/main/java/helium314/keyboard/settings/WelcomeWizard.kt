@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +24,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.LayoutDirection
+import helium314.keyboard.latin.utils.localDigits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
@@ -102,67 +112,114 @@ fun WelcomeWizard(
     val textColor = Color(ContextCompat.getColor(ctx, R.color.setup_text_action))
     val textColorDim = textColor.copy(alpha = 0.5f)
     val titleColor = Color(ContextCompat.getColor(ctx, R.color.setup_text_title))
+    // Persian Dictation: text on the filled primary button and the current step's circle
+    val onTitleColor = if (titleColor.luminance() > 0.4f) Color(0xFF202124) else Color.White
     val appName = stringResource(ctx.applicationInfo.labelRes)
+    // Persian Dictation: a smaller title (headlineMedium, was displayMedium); only the title is centred
     @Composable fun bigText() {
         val resource = if (step == 0) R.string.setup_welcome_title else R.string.setup_steps_title
-        Column(Modifier.padding(bottom = 36.dp)) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 28.dp)) {
             Text(
                 stringResource(resource, appName),
-                style = MaterialTheme.typography.displayMedium,
+                style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
                 color = titleColor,
+                modifier = Modifier.fillMaxWidth()
             )
             if (JniUtils.sHaveGestureLib)
                 Text(
                     stringResource(R.string.setup_welcome_additional_description),
                     style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.End,
+                    textAlign = TextAlign.Center,
                     color = titleColor,
                     modifier = Modifier.fillMaxWidth()
                 )
         }
     }
-    @Composable
-    fun ColumnScope.Step(step: Int, title: String, instruction: String, actionText: String, icon: Painter, action: () -> Unit) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("1", color = if (step == 1) titleColor else textColorDim)
-            Text("2", color = if (step == 2) titleColor else textColorDim)
-            Text("3", color = if (step == 3) titleColor else textColorDim)
-        }
-        Column(Modifier
-            .background(color = stepBackgroundColor)
-            .padding(16.dp)
-        ) {
-            Text(title)
-            Text(instruction, style = MaterialTheme.typography.bodyLarge.merge(color = textColor))
-        }
-        Spacer(Modifier.height(4.dp))
+    // Persian Dictation: three numbered circles joined by lines (right to left in Persian), done steps checked
+    @Composable fun StepIndicator(current: Int) {
         Row(
-            Modifier.clickable { action() }
-                .background(color = stepBackgroundColor)
-                .padding(16.dp),
+            Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, null, Modifier.padding(end = 6.dp).size(32.dp), tint = textColor)
-            Text(actionText, Modifier.weight(1f))
+            Row(Modifier.width(180.dp), verticalAlignment = Alignment.CenterVertically) {
+                for (i in 1..3) {
+                    val done = i < current
+                    val active = i == current
+                    Box(
+                        Modifier.size(28.dp).clip(CircleShape)
+                            .background(if (active || done) titleColor else stepBackgroundColor),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (done)
+                            Icon(painterResource(R.drawable.ic_setup_check), null, Modifier.size(18.dp), tint = onTitleColor)
+                        else
+                            Text(
+                                i.localDigits(),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (active) onTitleColor else textColorDim
+                            )
+                    }
+                    if (i < 3)
+                        Box(Modifier.weight(1f).height(2.dp).background(if (done) titleColor else stepBackgroundColor))
+                }
+            }
+        }
+    }
+    @Composable
+    fun Step(step: Int, title: String, instruction: String) {
+        StepIndicator(step)
+        Column(Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(color = stepBackgroundColor)
+            .padding(20.dp)
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge.merge(color = textColor))
+            Spacer(Modifier.height(8.dp))
+            Text(instruction, style = MaterialTheme.typography.bodyLarge.merge(color = textColor), textAlign = TextAlign.Start)
+        }
+    }
+    // Persian Dictation: the step's main action is one filled button
+    @Composable fun PrimaryButton(text: String, icon: Painter?, action: () -> Unit) {
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = action,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = titleColor, contentColor = onTitleColor)
+        ) {
+            if (icon != null)
+                Icon(icon, null, Modifier.padding(end = 8.dp).size(22.dp))
+            Text(text, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+    // Persian Dictation: secondary actions stay tonal cards, now rounded
+    @Composable fun SecondaryRow(text: String, icon: Painter, action: () -> Unit) {
+        Spacer(Modifier.height(12.dp))
+        Row(
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .clickable { action() }
+                .background(color = stepBackgroundColor)
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, null, Modifier.padding(end = 12.dp).size(24.dp), tint = textColor)
+            Text(text, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.merge(color = textColor))
         }
     }
     @Composable fun swipeRow() {
         if (JniUtils.sHaveGestureLib || !gestureLibDownloadAvailable()) return
-        Spacer(Modifier.height(4.dp))
-        Row(
-            Modifier.clickable { swipe.ask() }
-                .background(color = stepBackgroundColor)
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(painterResource(R.drawable.ic_settings_gesture), null, Modifier.padding(end = 6.dp).size(32.dp), tint = textColor)
-            Text(stringResource(if (swipe.busy) R.string.pd_swipe_downloading else R.string.pd_swipe_enable), Modifier.weight(1f))
-        }
+        SecondaryRow(
+            stringResource(if (swipe.busy) R.string.pd_swipe_downloading else R.string.pd_swipe_enable),
+            painterResource(R.drawable.ic_settings_gesture)
+        ) { swipe.ask() }
     }
     @Composable fun steps() {
         if (step == 0)
-            Step0 { step = 1 }
+            Step0(titleColor, onTitleColor) { step = 1 }
         else
             Column {
                 val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -173,9 +230,8 @@ fun WelcomeWizard(
                         step,
                         stringResource(R.string.setup_step1_title, appName),
                         stringResource(R.string.setup_step1_instruction, appName),
-                        stringResource(R.string.setup_step1_action),
-                        painterResource(R.drawable.ic_setup_key)
-                    ) {
+                    )
+                    PrimaryButton(stringResource(R.string.setup_step1_action), painterResource(R.drawable.ic_setup_key)) {
                         val intent = Intent()
                         intent.action = Settings.ACTION_INPUT_METHOD_SETTINGS
                         intent.addCategory(Intent.CATEGORY_DEFAULT)
@@ -186,52 +242,24 @@ fun WelcomeWizard(
                         step,
                         stringResource(R.string.setup_step2_title, appName),
                         stringResource(R.string.setup_step2_instruction, appName),
-                        stringResource(R.string.setup_step2_action),
-                        painterResource(R.drawable.ic_setup_select),
-                        imm::showInputMethodPicker
                     )
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        Modifier.clickable { close() }
-                            .background(color = stepBackgroundColor)
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.sym_keyboard_language_switch),
-                            null,
-                            Modifier.padding(end = 6.dp).size(32.dp),
-                            tint = textColor
-                        )
-                        Text(stringResource(R.string.setup_step3_action), Modifier.weight(1f))
-                    }
+                    PrimaryButton(stringResource(R.string.setup_step2_action), painterResource(R.drawable.ic_setup_select),
+                        imm::showInputMethodPicker)
+                    SecondaryRow(stringResource(R.string.setup_step3_action), painterResource(R.drawable.ic_settings_preferences)) { close() }
                     swipeRow()
-                    Text(imeDiagnostics, style = MaterialTheme.typography.bodySmall, color = textColorDim,
-                        modifier = Modifier.padding(top = 8.dp))
+                    // Persian Dictation: the diagnostics line stays visible; left to right in a mono-space font
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Text(imeDiagnostics, style = MaterialTheme.typography.bodySmall.merge(fontFamily = FontFamily.Monospace),
+                            color = textColorDim, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+                    }
                 } else { // step 3
                     Step(
                         step,
                         stringResource(R.string.setup_step3_title),
                         stringResource(R.string.setup_step3_instruction, appName),
-                        stringResource(R.string.setup_step3_action),
-                        painterResource(R.drawable.sym_keyboard_language_switch),
-                        close
                     )
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        Modifier.clickable { finish() }
-                            .background(color = stepBackgroundColor)
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.ic_setup_check),
-                            null,
-                            Modifier.padding(end = 6.dp).size(32.dp),
-                            tint = textColor
-                        )
-                        Text(stringResource(R.string.setup_finish_action), Modifier.weight(1f))
-                    }
+                    PrimaryButton(stringResource(R.string.setup_finish_action), painterResource(R.drawable.ic_setup_check)) { finish() }
+                    SecondaryRow(stringResource(R.string.setup_step3_action), painterResource(R.drawable.ic_settings_preferences), close)
                     swipeRow()
                 }
                 GestureLibDownloadDialogs(swipe)
@@ -243,7 +271,7 @@ fun WelcomeWizard(
             LocalTextStyle provides MaterialTheme.typography.titleLarge.merge(color = textColor),
         ) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(32.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 32.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (useWideLayout)
@@ -273,19 +301,19 @@ fun WelcomeWizard(
     }
 }
 
+// Persian Dictation: centred content and a full-width filled «شروع» button
 @Composable
-fun Step0(onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+fun Step0(buttonColor: Color, onButtonColor: Color, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Image(painterResource(R.drawable.setup_welcome_image), null)
-        Row(Modifier.clickable { onClick() }
-            .padding(top = 4.dp, start = 4.dp, end = 4.dp)
-            //.background(color = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(24.dp))
+        Button(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = buttonColor, contentColor = onButtonColor)
         ) {
-            Spacer(Modifier.weight(1f))
-            Text(
-                stringResource(R.string.setup_start_action),
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
+            Text(stringResource(R.string.setup_start_action), style = MaterialTheme.typography.titleMedium)
         }
     }
 }

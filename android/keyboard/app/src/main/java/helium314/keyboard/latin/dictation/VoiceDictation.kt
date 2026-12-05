@@ -19,6 +19,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import local.voice2text.core.ContinuousRecognizer
 import local.voice2text.core.Corrections
 import local.voice2text.core.SpeechStream
@@ -82,7 +83,7 @@ class VoiceDictation(private val host: DictationHost) {
             Toast.makeText(ctx, "Voice input is off in password fields", Toast.LENGTH_SHORT).show()
             return
         }
-        if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { // API 21-safe
             ctx.startActivity(Intent(ctx, MicPermissionActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return
         }

@@ -84,6 +84,15 @@ used by the GPL keyboard, which MIT allows.
     getCurrentInputMethodInfo, service flag, SDK) because build 28 still didn't leave step 2 on the user's HyperOS phone.
   - Key font: HeliBoard can load a font file (Appearance → «تنظیم قلم دلخواه از فایل»). IRANYekan is a paid
     font from fontiran.com ("all rights reserved"), so it can't be bundled in this public GPL app.
+  - 1.1.4 (build 30), design pass: Vazirmatn is the default font of the keyboard and the settings; keys are flat
+    rounded shapes (Rounded style with borders); neutral Gboard-like light/dark palettes and a strong action key; only
+    digit hints on the top row; Arabic-script labels drawn at 0.76/0.72 of the Latin size
+    with a slightly higher baseline (0.88 still touched the key edges); the light theme's action key uses the strong
+    accent (it was the pale system_accent1_200); a redesigned setup wizard
+    (step indicator, one filled button); Persian strings rewritten without English in parentheses; the About screen
+    trimmed. Lint NewApi fixed in the voice key's permission check (API 21–22 would have crashed). Users who saved their own style, colours or hint order keep them.
+  - Credits: Fonts: Vazirmatn 33.003, SIL OFL 1.1, https://github.com/rastikerdar/vazirmatn
+    (`android/keyboard/LICENSE-OFL-Vazirmatn.txt`, also in the app under About → «قلم وزیرمتن»).
 - Not yet: the voice-only mode, `ShownText`, submit waiting for the last final, setup screen, dev-mode recordings,
   the mic key's exact place (top left).
 

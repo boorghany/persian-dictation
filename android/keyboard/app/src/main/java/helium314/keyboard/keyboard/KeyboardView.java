@@ -375,6 +375,19 @@ public class KeyboardView extends View {
         canvas.translate(-bgX, -bgY);
     }
 
+    // Persian Dictation: Vazirmatn's Arabic letters are large next to Latin ones at the same size, so labels in
+    // Arabic script are drawn smaller (0.76 for one letter, 0.72 for longer labels); Latin keeps its size.
+    // (0.88 was tried first: letters like ض and ص still reached the key edges.)
+    private static final int HINT_ALPHA_PERCENT = 65;
+
+    static float arabicScriptLabelScale(@NonNull final String label) {
+        if (label.isEmpty()) return 1f;
+        final int cp = label.codePointAt(0);
+        final boolean arabic = (cp >= 0x0600 && cp <= 0x06FF) || (cp >= 0xFB50 && cp <= 0xFEFF);
+        if (!arabic) return 1f;
+        return label.codePointCount(0, label.length()) == 1 ? 0.76f : 0.72f;
+    }
+
     // Draw key top visuals.
     protected void onDrawKeyTopVisuals(@NonNull final Key key, @NonNull final Canvas canvas,
             @NonNull final Paint paint, @NonNull final KeyDrawParams params) {
@@ -392,12 +405,14 @@ public class KeyboardView extends View {
         final String label = key.getLabel();
         if (label != null) {
             paint.setTypeface(KeyboardTypeface.resolve(label, key.selectTypeface(params)));
-            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier);
+            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier * arabicScriptLabelScale(label));
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
 
             // Vertical label text alignment.
-            labelBaseline = centerY + labelCharHeight / 2.0f;
+            // Persian Dictation: Arabic letters hang below the baseline (ی ق ر ز, dots), so their baseline sits
+            // a little higher than the Latin centring would put it.
+            labelBaseline = centerY + labelCharHeight * (arabicScriptLabelScale(label) < 1f ? 0.38f : 0.5f);
 
             // Horizontal label text alignment
             if (key.isAlignLabelOffCenter() && mShowsHints) {
@@ -463,7 +478,9 @@ public class KeyboardView extends View {
             paint.setTextSize(key.selectHintTextSize(params) * mHintFontSizeMultiplier);
             paint.setColor(key.selectHintTextColor(params));
             // TODO: Should add a way to specify type face for hint letters
-            paint.setTypeface(KeyboardTypeface.resolve(hintLabel, Typeface.DEFAULT_BOLD));
+            // Persian Dictation: hints in the regular weight (was DEFAULT_BOLD) and at 65 % of the hint colour's alpha
+            paint.setTypeface(KeyboardTypeface.resolve(hintLabel, Typeface.DEFAULT));
+            blendAlpha(paint, HINT_ALPHA_PERCENT * 255 / 100);
             blendAlpha(paint, params.mAnimAlpha);
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
@@ -587,12 +604,13 @@ public class KeyboardView extends View {
     public Paint newLabelPaint(@Nullable final Key key) {
         final Paint paint = new Paint();
         paint.setAntiAlias(true);
+        // Persian Dictation: measure with the drawn font (Vazirmatn or the user's font)
         if (key == null) {
-            paint.setTypeface(mKeyDrawParams.mTypeface);
+            paint.setTypeface(KeyboardTypeface.resolve(null, mKeyDrawParams.mTypeface));
             paint.setTextSize(mKeyDrawParams.mLabelSize);
         } else {
             paint.setColor(key.selectTextColor(mKeyDrawParams));
-            paint.setTypeface(key.selectTypeface(mKeyDrawParams));
+            paint.setTypeface(KeyboardTypeface.resolve(key.getLabel(), key.selectTypeface(mKeyDrawParams)));
             paint.setTextSize(key.selectTextSize(mKeyDrawParams) * mFontSizeMultiplier);
         }
         return paint;

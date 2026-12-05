@@ -3,9 +3,16 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="english_ime_name">Persian Keyboard (preview)</string>
     <string name="pd_swipe_enable">Turn on swipe typing</string>
-    <string name="pd_swipe_enable_summary">Downloads the gesture library (about 1 MB) after you agree</string>
+    <string name="pd_swipe_enable_summary">With your permission, a file of about 1 MB is downloaded for this feature.</string>
     <string name="pd_swipe_consent">Swipe typing needs Google\'s gesture library, which can\'t be included in this app. With your permission it is downloaded from GitHub (about 1 MB), its SHA-256 fingerprint is checked against the fixed value, and it is installed. The settings then reopen.</string>
     <string name="pd_swipe_download">Download</string>
     <string name="pd_swipe_downloading">Downloading…</string>
     <string name="pd_swipe_failed">The library could not be downloaded, or the downloaded file did not match the expected fingerprint, so nothing was installed. Check the internet connection and try again.</string>
+    <string name="pd_font_licence_title">Vazirmatn font</string>
+    <string name="pd_font_licence_summary">SIL Open Font License 1.1</string>
+    <string name="pd_custom_font_summary">By default the keyboard uses the Vazirmatn font.</string>
+    <string name="pd_font_reset">Restore the default font</string>
+    <string name="app_slogan">Persian typing with voice dictation</string>
+    <string name="pd_license_summary">Based on HeliBoard, published under the GPL-3.0 licence.</string>
+    <string name="pd_source_link">Source code on GitHub</string>
 </resources>

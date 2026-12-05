@@ -131,6 +131,7 @@ The icon is licensed under [Creative Commons BY-SA 4.0](https://creativecommons.
 - [Indic Keyboard](https://gitlab.com/indicproject/indic-keyboard)
 - [FlorisBoard](https://github.com/florisboard/florisboard/)
 - Our [contributors](https://github.com/HeliBorg/HeliBoard/graphs/contributors)
+- Persian Dictation: Fonts: Vazirmatn 33.003, SIL OFL 1.1, https://github.com/rastikerdar/vazirmatn (bundled in `app/src/main/assets/fonts/`, licence in [LICENSE-OFL-Vazirmatn.txt](LICENSE-OFL-Vazirmatn.txt))
 
 ## Funding
 

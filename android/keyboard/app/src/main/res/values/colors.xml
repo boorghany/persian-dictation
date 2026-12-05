@@ -8,9 +8,9 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Color resources for LXX_Light_Border/LXX_Base_Border theme.
          15%:0x26 70%:0xB3 75%:0xC0 80%:0xCC 85%:0xD9 90%:0xE6 -->
-    <color name="keyboard_background_lxx_light_border">#E8EAED</color>
+    <color name="keyboard_background_lxx_light_border">#ECEFF1</color> <!-- Persian Dictation: was #E8EAED -->
     <color name="key_background_normal_lxx_light_border">#FFFFFF</color>
-    <color name="key_background_functional_lxx_light_border">#CCCED5</color>
+    <color name="key_background_functional_lxx_light_border">#DADCE0</color> <!-- Persian Dictation: was #CCCED5 -->
 
     <color name="highlight_color_lxx_dark">#5E97F6</color>
     <color name="gesture_trail_color_lxx_dark">#5E97F6</color>
@@ -24,8 +24,8 @@
     <color name="emoji_tab_page_indicator_background_holo">#111111</color>
 
     <!-- Color resources for the old LXX_Light theme, now used for THEME_LIGHT. -->
-    <color name="key_hint_letter_color_lxx_light">#B337474F</color>
-    <color name="key_text_color_lxx_light">#37474F</color>
+    <color name="key_hint_letter_color_lxx_light">#99202124</color> <!-- Persian Dictation: was #B337474F -->
+    <color name="key_text_color_lxx_light">#202124</color> <!-- Persian Dictation: was #37474F -->
 
     <!-- Color resources for the old LXX_Dark theme, now used for several dark themes. -->
     <color name="key_text_color_lxx_dark">#FFFFFF</color>

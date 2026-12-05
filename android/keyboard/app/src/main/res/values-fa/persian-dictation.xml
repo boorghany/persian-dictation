@@ -2,10 +2,17 @@
 <!-- Persian Dictation: our strings in Persian. -->
 <resources>
     <string name="english_ime_name">کیبورد فارسی (پیش‌نمایش)</string>
-    <string name="pd_swipe_enable">روشن کردن تایپ اشاره‌ای (سوایپ)</string>
-    <string name="pd_swipe_enable_summary">کتابخانه سوایپ (حدود ۱ مگابایت) با اجازه شما دانلود می‌شود</string>
-    <string name="pd_swipe_consent">تایپ اشاره‌ای به کتابخانه سوایپ گوگل نیاز دارد و این کتابخانه را نمی‌توان در خود برنامه گذاشت. با اجازه شما این فایل (حدود ۱ مگابایت) از GitHub دانلود می‌شود، اثر انگشت SHA-256 آن با مقدار ثابت مقایسه می‌شود و سپس نصب می‌شود. پس از آن تنظیمات دوباره باز می‌شود.</string>
+    <string name="pd_swipe_enable">روشن کردن تایپ اشاره‌ای</string>
+    <string name="pd_swipe_enable_summary">پس از اجازه شما، یک فایل حدود ۱ مگابایتی برای این قابلیت دانلود می‌شود.</string>
+    <string name="pd_swipe_consent">تایپ اشاره‌ای به یک فایل کمکی از گوگل نیاز دارد که نمی‌توان آن را داخل برنامه گذاشت. با اجازه شما، این فایل (حدود ۱ مگابایت) از GitHub دانلود می‌شود و پیش از نصب، درستی آن بررسی می‌شود. سپس تنظیمات دوباره باز می‌شود.</string>
     <string name="pd_swipe_download">دانلود</string>
     <string name="pd_swipe_downloading">در حال دانلود…</string>
-    <string name="pd_swipe_failed">کتابخانه دانلود نشد یا فایل دانلودشده با اثر انگشت مورد انتظار یکی نبود، بنابراین چیزی نصب نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.</string>
+    <string name="pd_swipe_failed">دانلود انجام نشد یا فایل دانلودشده معتبر نبود، بنابراین چیزی نصب نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="pd_font_licence_title">قلم وزیرمتن</string>
+    <string name="pd_font_licence_summary">مجوز SIL Open Font License 1.1</string>
+    <string name="pd_custom_font_summary">به‌طور پیش‌فرض از قلم وزیرمتن استفاده می‌شود.</string>
+    <string name="pd_font_reset">بازگرداندن قلم پیش‌فرض</string>
+    <string name="app_slogan">تایپ فارسی با دیکته صوتی</string>
+    <string name="pd_license_summary">این برنامه بر پایه HeliBoard ساخته شده و تحت مجوز GPL-3.0 منتشر می‌شود.</string>
+    <string name="pd_source_link">کد منبع در GitHub</string>
 </resources>

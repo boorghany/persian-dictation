@@ -50,6 +50,7 @@ fun CustomFontPreference(setting: Setting, fontFile: File, title: Int) {
         .setType("*/*")
     Preference(
         name = setting.title,
+        description = setting.description, // Persian Dictation: says Vazirmatn is the default
         onClick = {
             if (fontFile.exists())
                 showDialog = true
@@ -66,7 +67,8 @@ fun CustomFontPreference(setting: Setting, fontFile: File, title: Int) {
                 KeyboardTypeface.clearCache()
                 KeyboardSwitcher.getInstance().setThemeNeedsReload()
             },
-            neutralButtonText = stringResource(R.string.delete),
+            // Persian Dictation: for the keyboard font, deleting the file restores the bundled Vazirmatn
+            neutralButtonText = stringResource(if (title == R.string.custom_font) R.string.pd_font_reset else R.string.delete),
             confirmButtonText = stringResource(R.string.load),
             title = { Text(stringResource(title)) }
         )

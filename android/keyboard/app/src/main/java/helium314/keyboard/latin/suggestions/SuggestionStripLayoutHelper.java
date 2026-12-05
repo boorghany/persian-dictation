@@ -86,7 +86,9 @@ final class SuggestionStripLayoutHelper {
     private final Drawable mMoreSuggestionsHint;
     private static final String MORE_SUGGESTIONS_HINT = "…";
 
-    private static final CharacterStyle BOLD_SPAN = new StyleSpan(Typeface.BOLD);
+    // Persian Dictation: a marker only (NORMAL adds no synthetic bold); words carrying it are drawn in
+    // Vazirmatn Medium by getTextTypeface(), which also measures them.
+    private static final CharacterStyle BOLD_SPAN = new StyleSpan(Typeface.NORMAL);
     private static final CharacterStyle UNDERLINE_SPAN = new UnderlineSpan();
 
     private final int mSuggestionStripOptions;
@@ -482,7 +484,7 @@ final class SuggestionStripLayoutHelper {
             wordView.setTag(indexInSuggestedWords);
             wordView.setText(getStyledSuggestedWord(suggestedWords, indexInSuggestedWords));
             wordView.setTextColor(getSuggestionTextColor(suggestedWords, indexInSuggestedWords));
-            KeyboardTypeface.applyToTextView(wordView);
+            wordView.setTypeface(getTextTypeface(wordView.getText())); // Persian Dictation: the font it's measured with
             if (SuggestionStripView.DEBUG_SUGGESTIONS) {
                 mDebugInfoViews.get(positionInStrip).setText(suggestedWords.getDebugString(indexInSuggestedWords));
             }
@@ -604,6 +606,11 @@ final class SuggestionStripLayoutHelper {
     }
 
     private static Typeface getTextTypeface(@Nullable final CharSequence text) {
-        return hasStyleSpan(text, BOLD_SPAN) ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
+        // Persian Dictation: the drawn font (Vazirmatn, or the user's font), so measuring and ellipsizing match it
+        if (!hasStyleSpan(text, BOLD_SPAN))
+            return KeyboardTypeface.resolve(text, Typeface.DEFAULT);
+        final Typeface custom = KeyboardTypeface.customTypeface();
+        if (custom != null) return Typeface.create(custom, Typeface.BOLD);
+        return KeyboardTypeface.resolveMedium(text);
     }
 }

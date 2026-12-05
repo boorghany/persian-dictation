@@ -156,7 +156,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
         val params = KeyDrawParams()
         params.updateParams(clipboardLayoutParams.bottomRowKeyboardHeight, keyVisualAttr)
         val settings = Settings.getInstance()
-        KeyboardTypeface.customTypeface()?.let { params.mTypeface = it }
+        params.mTypeface = KeyboardTypeface.resolve(null, params.mTypeface) // Persian Dictation: Vazirmatn by default
         setupClipKey(params)
         setupBottomRowKeyboard(editorInfo, keyboardActionListener)
 

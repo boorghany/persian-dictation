@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.withLocalDigits
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.dialogs.SliderDialog
 import androidx.core.content.edit
@@ -44,7 +45,7 @@ fun <T: Number> SliderPreference(
         name = name,
         onClick = { showDialog = true },
         modifier = modifier,
-        description = description(initialValue)
+        description = description(initialValue).withLocalDigits() // Persian Dictation: Persian digits in Persian
     )
     if (showDialog)
         SliderDialog(
@@ -62,7 +63,7 @@ fun <T: Number> SliderPreference(
             range = range,
             positionString = {
                 @Suppress("UNCHECKED_CAST")
-                description((if (default is Int) it.toInt() else it) as T)
+                description((if (default is Int) it.toInt() else it) as T).withLocalDigits() // Persian Dictation
             },
             onValueChanged = onValueChanged,
             showDefault = true,

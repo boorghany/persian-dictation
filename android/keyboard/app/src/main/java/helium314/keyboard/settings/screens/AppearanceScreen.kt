@@ -306,7 +306,7 @@ fun createAppearanceSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_SPACE_BAR_TEXT, R.string.prefs_space_bar_text) {
         TextInputPreference(it, Defaults.PREF_SPACE_BAR_TEXT)
     },
-    Setting(context, SettingsWithoutKey.CUSTOM_FONT, R.string.custom_font) {
+    Setting(context, SettingsWithoutKey.CUSTOM_FONT, R.string.custom_font, R.string.pd_custom_font_summary) { // Persian Dictation: summary
         CustomFontPreference(it, Settings.getCustomFontFile(LocalContext.current), R.string.custom_font)
     },
     Setting(context, Settings.PREF_FONT_SCALE, R.string.prefs_font_scale) { setting ->

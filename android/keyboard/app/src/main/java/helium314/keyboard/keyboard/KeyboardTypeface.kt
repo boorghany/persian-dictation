@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.compose.ui.text.font.FontFamily
 import helium314.keyboard.latin.common.isEmoji
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.Log
 
 object KeyboardTypeface {
     private val lock = Any()
@@ -20,6 +21,41 @@ object KeyboardTypeface {
     private var cachedEmojiTypeface: Typeface? = null
     @Volatile
     private var emojiTypefaceLoaded = false
+
+    // Persian Dictation: Vazirmatn (SIL OFL 1.1, assets/fonts) is the default keyboard font. It never changes at
+    // runtime, so it is cached for the life of the process; a failed load is not cached and is tried again.
+    private const val TAG = "KeyboardTypeface"
+    private val bundledCache = arrayOfNulls<Typeface>(3) // Regular, Medium, Bold
+    @Volatile
+    private var bundledLoadLogged = false
+
+    private fun bundled(index: Int): Typeface? {
+        bundledCache[index]?.let { return it }
+        val context = Settings.getCurrentContext() ?: return null
+        synchronized(lock) {
+            bundledCache[index]?.let { return it }
+            val file = BUNDLED_FILES[index]
+            val typeface = runCatching { Typeface.createFromAsset(context.assets, "fonts/$file") }
+                .onFailure { Log.w(TAG, "could not load bundled font $file", it) }
+                .getOrNull()
+            if (!bundledLoadLogged) {
+                bundledLoadLogged = true
+                Log.i(TAG, if (typeface != null) "Vazirmatn asset loaded ($file)" else "Vazirmatn asset not loaded ($file)")
+            }
+            bundledCache[index] = typeface
+            return typeface
+        }
+    }
+
+    private val BUNDLED_FILES = arrayOf("Vazirmatn-Regular.ttf", "Vazirmatn-Medium.ttf", "Vazirmatn-Bold.ttf")
+
+    /** Persian Dictation: the bundled Vazirmatn, Regular or Bold; null if it can't be loaded. */
+    @JvmStatic
+    fun bundledTypeface(bold: Boolean): Typeface? = bundled(if (bold) 2 else 0)
+
+    /** Persian Dictation: the bundled Vazirmatn Medium; null if it can't be loaded. */
+    @JvmStatic
+    fun bundledMedium(): Typeface? = bundled(1)
 
     private fun loadCustomTypeface(context: Context): Typeface? {
         return runCatching {
@@ -75,7 +111,22 @@ object KeyboardTypeface {
         return if (emojiTypeface != null && text != null && isEmoji(text)) {
             emojiTypeface
         } else {
-            customTypeface() ?: defaultTypeface
+            // Persian Dictation: the user's font wins, mono-space keys stay mono-space, else Vazirmatn
+            customTypeface()
+                ?: (if (defaultTypeface == Typeface.MONOSPACE) defaultTypeface else null)
+                ?: bundledTypeface(defaultTypeface.isBold)
+                ?: defaultTypeface
+        }
+    }
+
+    /** Persian Dictation: like [resolve], but Vazirmatn Medium (key preview, the typed word in the strip). */
+    @JvmStatic
+    fun resolveMedium(text: CharSequence?): Typeface {
+        val emojiTypeface = emojiTypeface()
+        return if (emojiTypeface != null && text != null && isEmoji(text)) {
+            emojiTypeface
+        } else {
+            customTypeface() ?: bundledMedium() ?: Typeface.DEFAULT_BOLD
         }
     }
 
@@ -89,6 +140,7 @@ object KeyboardTypeface {
         textView.typeface = resolve(text, defaultTypeface = defaultTypeface)
     }
 
+    // Persian Dictation: the bundled font is not reset here; it never changes.
     @JvmStatic
     fun clearCache() {
         synchronized(lock) {

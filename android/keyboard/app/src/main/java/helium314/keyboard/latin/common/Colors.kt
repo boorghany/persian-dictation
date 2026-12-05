@@ -101,6 +101,11 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
     private val keyText = getKeyText(context)
     private val keyHintText = getKeyHintText(context)
     private val spaceBarText = getSpaceBarText(context)
+    // Persian Dictation: the action key is the strong accent with a white icon by day; at night the light accent
+    // with a dark icon (it is bright)
+    private val actionKey = if (isNight) accent else gesture
+    private val actionKeyIcon = if (isBrightColor(actionKey)) ContextCompat.getColor(context, android.R.color.system_accent1_900)
+        else Color.WHITE
 
     private fun getAccent(context: Context) = if (isNight) ContextCompat.getColor(context, android.R.color.system_accent1_100)
         else ContextCompat.getColor(context, android.R.color.system_accent1_200)
@@ -235,8 +240,8 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
                 if (!isNight) pressedStateList(doubleAdjustedFunctionalKey, functionalKey)
                 else pressedStateList(functionalKey, doubleAdjustedKeyBackground)
 
-            actionKeyStateList =
-                if (!isNight) pressedStateList(gesture, accent)
+            actionKeyStateList = // Persian Dictation: strong accent by day (was gesture pressed / accent normal)
+                if (!isNight) pressedStateList(accent, gesture)
                 else pressedStateList(doubleAdjustedAccent, accent)
 
             spaceBarStateList =
@@ -259,7 +264,7 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
 
             actionKeyStateList =
                 if (themeStyle == STYLE_HOLO) pressedStateList(accent, Color.TRANSPARENT)
-                else if (!isNight) pressedStateList(gesture, accent)
+                else if (!isNight) pressedStateList(accent, gesture) // Persian Dictation: strong accent by day
                 else pressedStateList(doubleAdjustedAccent, accent)
 
             spaceBarStateList =
@@ -271,13 +276,14 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         actionKeyIconColorFilter = when {
             themeStyle == STYLE_HOLO -> keyTextFilter
             // the white icon may not have enough contrast, and can't be adjusted by the user
-            isBrightColor(accent) -> colorFilter(Color.DKGRAY)
+            actionKeyIcon != Color.WHITE -> colorFilter(actionKeyIcon) // Persian Dictation: was DKGRAY on a bright accent
             else -> null
         }
     }
 
     override fun get(color: ColorType): Int = when (color) {
-        TOOL_BAR_KEY_ENABLED_BACKGROUND, EMOJI_CATEGORY_SELECTED, ACTION_KEY_BACKGROUND, CLIPBOARD_PIN -> accent
+        ACTION_KEY_BACKGROUND -> actionKey // Persian Dictation
+        TOOL_BAR_KEY_ENABLED_BACKGROUND, EMOJI_CATEGORY_SELECTED, CLIPBOARD_PIN -> accent
         SHIFT_KEY_ICON -> if (accentShiftedIcon) accent else keyText
         AUTOFILL_BACKGROUND_CHIP, GESTURE_PREVIEW, POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND, KEY_PREVIEW_BACKGROUND -> adjustedBackground
         TOOL_BAR_EXPAND_KEY_BACKGROUND -> if (!isNight) accent else doubleAdjustedBackground
@@ -291,12 +297,15 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         SPACE_BAR_BACKGROUND -> spaceBar
         MORE_SUGGESTIONS_WORD_BACKGROUND, MAIN_BACKGROUND -> background
         KEY_BACKGROUND -> keyBackground
-        ACTION_KEY_POPUP_KEYS_BACKGROUND -> if (themeStyle == STYLE_HOLO) adjustedBackground else accent
+        ACTION_KEY_POPUP_KEYS_BACKGROUND -> if (themeStyle == STYLE_HOLO) adjustedBackground else actionKey // Persian Dictation: was accent
         STRIP_BACKGROUND -> if (!hasKeyBorders && themeStyle == STYLE_MATERIAL) adjustedBackground else background
         CLIPBOARD_SUGGESTION_BACKGROUND -> keyBackground
         NAVIGATION_BAR -> navBar
-        MORE_SUGGESTIONS_HINT, SUGGESTED_WORD, SUGGESTION_TYPED_WORD, SUGGESTION_VALID_WORD -> adjustedKeyText
-        ACTION_KEY_ICON, TOOL_BAR_EXPAND_KEY -> Color.WHITE
+        MORE_SUGGESTIONS_HINT -> adjustedKeyText
+        SUGGESTED_WORD, SUGGESTION_TYPED_WORD, SUGGESTION_VALID_WORD -> // Persian Dictation: key text at 80 % alpha
+            ColorUtils.setAlphaComponent(keyText, Color.alpha(keyText) * 4 / 5)
+        ACTION_KEY_ICON -> actionKeyIcon // Persian Dictation: was white
+        TOOL_BAR_EXPAND_KEY -> Color.WHITE
     }
 
     override fun setColor(drawable: Drawable, color: ColorType) {
@@ -395,6 +404,10 @@ class DefaultColors (
     private val keyTextFilter: ColorFilter
     private val suggestionTextFilter = colorFilter(suggestionText)
     private val accentColorFilter = colorFilter(accent)
+    /** Persian Dictation: the action key icon: white, or dark grey on a bright accent (was DKGRAY) */
+    private val actionKeyIcon = if (isBrightColor(accent)) 0xFF202124.toInt() else Color.WHITE
+    /** Persian Dictation: suggestions other than the auto-correction, key text at 80 % alpha */
+    private val otherSuggestionText = ColorUtils.setAlphaComponent(suggestionText, Color.alpha(suggestionText) * 4 / 5)
 
     /** color filter for the white action key icons in material theme, switches to gray if necessary for contrast */
     private val actionKeyIconColorFilter: ColorFilter?
@@ -470,7 +483,7 @@ class DefaultColors (
         actionKeyIconColorFilter = when {
             themeStyle == STYLE_HOLO -> keyTextFilter
             // the white icon may not have enough contrast, and can't be adjusted by the user
-            isBrightColor(accent) -> colorFilter(Color.DKGRAY)
+            actionKeyIcon != Color.WHITE -> colorFilter(actionKeyIcon) // Persian Dictation: was DKGRAY
             else -> null
         }
     }
@@ -494,8 +507,9 @@ class DefaultColors (
         STRIP_BACKGROUND -> if (!hasKeyBorders && themeStyle == STYLE_MATERIAL) adjustedBackground else background
         NAVIGATION_BAR -> navBar
         SUGGESTION_AUTO_CORRECT, EMOJI_CATEGORY, TOOL_BAR_KEY, TOOL_BAR_EXPAND_KEY, ONE_HANDED_MODE_BUTTON -> suggestionText
-        MORE_SUGGESTIONS_HINT, SUGGESTED_WORD, SUGGESTION_TYPED_WORD, SUGGESTION_VALID_WORD -> adjustedSuggestionText
-        ACTION_KEY_ICON -> Color.WHITE
+        MORE_SUGGESTIONS_HINT -> adjustedSuggestionText
+        SUGGESTED_WORD, SUGGESTION_TYPED_WORD, SUGGESTION_VALID_WORD -> otherSuggestionText // Persian Dictation: was adjustedSuggestionText
+        ACTION_KEY_ICON -> actionKeyIcon // Persian Dictation: was white
     }
 
     override fun setColor(drawable: Drawable, color: ColorType) {

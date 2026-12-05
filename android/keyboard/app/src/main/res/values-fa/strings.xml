@@ -7,9 +7,9 @@
     <string name="use_contacts_dict">جستجوی نام مخاطبین</string>
     <string name="vibrate_on_keypress">لرزش با فشردن کلید</string>
     <string name="sound_on_keypress">صدا با فشردن کلید</string>
-    <string name="popup_on_keypress">پنجره بازشو (Popup) با فشردن کلید</string>
+    <string name="popup_on_keypress">نمایش پنجره بالای کلید هنگام فشردن</string>
     <string name="settings_screen_preferences">ترجیحات</string>
-    <string name="settings_screen_gesture">تایپ اشاره‌ای (Gesture)</string>
+    <string name="settings_screen_gesture">تایپ اشاره‌ای (سوایپ)</string>
     <string name="settings_screen_correction">تصحیح متن</string>
     <string name="settings_screen_advanced">"پیشرفته"</string>
     <string name="settings_screen_theme">پوسته</string>
@@ -40,9 +40,9 @@
     <string name="bigram_prediction_summary">استفاده از کلمه قبلی برای ارائه پیشنهادها</string>
     <string name="gesture_input">فعال‌سازی تایپ اشاره‌ای</string>
     <string name="gesture_input_summary">نوشتن یک کلمه با کشیدن انگشت روی حروف آن</string>
-    <string name="gesture_preview_trail">نمایش رد اشاره (Trail)</string>
+    <string name="gesture_preview_trail">نمایش مسیر اشاره</string>
     <string name="gesture_floating_preview_text">پیش‌نمایش شناور پویا</string>
-    <string name="gesture_space_aware">اشاره عبارتی (Phrase gesture)</string>
+    <string name="gesture_space_aware">اشاره برای چند کلمه پشت‌سرهم</string>
     <string name="gesture_space_aware_summary">درج فاصله در حین اشاره با کشیدن انگشت به سمت کلید فاصله</string>
     <string name="subtype_en_GB">"انگلیسی (بریتانیا)"</string>
     <string name="subtype_en_US">انگلیسی (ایالات متحده)</string>
@@ -64,18 +64,18 @@
     <string name="prefs_enable_emoji_alt_physical_key">ایموجی برای صفحه‌کلید فیزیکی</string>
     <string name="prefs_enable_emoji_alt_physical_key_summary">کلید فیزیکی Alt پالت ایموجی‌ها را نمایش می‌دهد</string>
     <string name="button_default">"پیش‌فرض"</string>
-    <string name="setup_welcome_title">به %s خوش آمدید</string>
+    <string name="setup_welcome_title">به کیبورد فارسی خوش آمدید</string>
     <string name="setup_welcome_additional_description">همراه با تایپ اشاره‌ای</string>
     <string name="setup_start_action">شروع</string>
-    <string name="setup_steps_title">راه‌اندازی %s</string>
-    <string name="setup_step1_title">فعال‌سازی %s</string>
-    <string name="setup_step1_instruction">لطفاً \"%s\" را در تنظیمات زبان و ورودی خود علامت بزنید. این کار مجوز اجرای آن را در دستگاه شما صادر می‌کند.</string>
-    <string name="setup_step1_action">"فعال‌سازی در تنظیمات"</string>
-    <string name="setup_step2_title">تغییر به %s</string>
-    <string name="setup_step2_instruction">اکنون، \"%s\" را به عنوان روش ورودی متنی فعال خود انتخاب کنید.</string>
-    <string name="setup_step2_action">تغییر روش ورودی</string>
-    <string name="setup_step3_title">تبریک، همه‌چیز آماده است!</string>
-    <string name="setup_step3_instruction">اکنون می‌توانید در تمام برنامه‌های موردعلاقه خود با %s تایپ کنید.</string>
+    <string name="setup_steps_title">راه‌اندازی کیبورد فارسی</string>
+    <string name="setup_step1_title">فعال کردن کیبورد</string>
+    <string name="setup_step1_instruction">در صفحه‌ای که باز می‌شود، کلید کنار «%s» را روشن کنید.</string>
+    <string name="setup_step1_action">باز کردن تنظیمات</string>
+    <string name="setup_step2_title">انتخاب کیبورد</string>
+    <string name="setup_step2_instruction">در پنجره‌ای که باز می‌شود، «%s» را انتخاب کنید.</string>
+    <string name="setup_step2_action">انتخاب کیبورد</string>
+    <string name="setup_step3_title">کیبورد آماده است</string>
+    <string name="setup_step3_instruction">اکنون می‌توانید در برنامه‌های خود با این کیبورد تایپ کنید.</string>
     <string name="setup_finish_action">پایان</string>
     <string name="show_setup_wizard_icon">نمایش آیکون برنامه</string>
     <string name="show_setup_wizard_icon_summary">نمایش آیکون برنامه در لیست برنامه‌ها</string>
@@ -114,9 +114,9 @@
     <string name="number_row">ردیف اعداد</string>
     <string name="number_row_summary">نمایش همیشگی ردیف اعداد</string>
     <string name="prefs_long_press_keyboard_to_change_lang">تغییر روش ورودی با کلید فاصله</string>
-    <string name="delete_swipe">حذف با کشیدن (Swipe)</string>
+    <string name="delete_swipe">حذف با کشیدن</string>
     <string name="delete_swipe_summary">کشیدن انگشت از سمت کلید حذف برای انتخاب و پاک کردن بخش‌های بزرگ‌تری از متن به صورت یکجا</string>
-    <string name="incognito">اجبار به حالت ناشناس (Incognito)</string>
+    <string name="incognito">حالت ناشناس</string>
     <string name="prefs_force_incognito_mode_summary">غیرفعال کردن یادگیری کلمات جدید</string>
     <string name="autospace_after_punctuation">فاصله خودکار پس از علائم نگارشی</string>
     <string name="autospace_after_punctuation_summary">درج خودکار فاصله بعد از علائم نگارشی هنگام تایپ کلمه جدید</string>
@@ -144,7 +144,7 @@
     <string name="inline_emoji_search_summary">پیشنهاد ایموجی تنها وقتی که قبل از کلمه، دونقطه (:) باشد</string>
     <string name="emoji_dictionary_required">برای عملکرد این ویژگی به واژه‌نامه ایموجی نیاز است. واژه‌نامه‌هایی با فرمت dict. را می‌توانید از %s دانلود کنید.</string>
     <string name="show_emoji_descriptions">نمایش توضیحات ایموجی با لمس طولانی</string>
-    <string name="toolbar_swipe_down_to_hide">بستن صفحه‌کلید با کشیدن دست (Swipe)</string>
+    <string name="toolbar_swipe_down_to_hide">بستن کیبورد با کشیدن</string>
     <string name="toolbar_swipe_down_to_hide_summary">برای بستن صفحه‌کلید، نوار ابزار را به پایین بکشید</string>
     <string name="settings_category_space">فاصله</string>
     <string name="split_spacer_scale">میزان فاصله دوتکه</string>
@@ -165,7 +165,7 @@
     <string name="auto_correction_confidence">میزان سخت‌گیری تصحیح خودکار</string>
     <string name="auto_correct_shortcuts">تصحیح خودکار میانبرها</string>
     <string name="auto_correct_shortcuts_summary">در صورت فعال بودن، تصحیح خودکار ممکن است کلمات میانبر را به کلمه اصلی تغییر دهد</string>
-    <string name="backspace_reverts_autocorrect">لغو تصحیح با کلید پس‌بر (Backspace)</string>
+    <string name="backspace_reverts_autocorrect">لغو تصحیح خودکار با کلید حذف</string>
     <string name="center_suggestion_text_to_enter">استفاده همیشگی از پیشنهاد میانی</string>
     <string name="center_suggestion_text_to_enter_summary">با فشردن کلید فاصله یا علائم نگارشی، کلمه میانی پیشنهاد شده درج می‌شود</string>
     <string name="suggest_punctuation">پیشنهاد علائم نگارشی</string>
@@ -179,7 +179,7 @@
     <string name="gesture_fast_typing_cooldown">تأخیر در تایپ سریع</string>
     <string name="gesture_fast_typing_cooldown_instant">شروع فوریِ همیشگی</string>
     <string name="gesture_trail_fadeout_duration">ماندگاری رد اشاره</string>
-    <string name="clipboard_history_pinned_first">نمایش موارد سنجاق‌شده (Pinned) در بالا</string>
+    <string name="clipboard_history_pinned_first">نمایش موارد سنجاق‌شده در بالا</string>
     <string name="backup_restore_title">پشتیبان‌گیری و بازیابی</string>
     <string name="backup_restore_message">ذخیره یا بارگیری از طریق فایل. هشدار: با بازیابی (Restore)، داده‌های فعلی جایگزین خواهند شد</string>
     <string name="backup_error">خطای پشتیبان‌گیری: %s</string>
@@ -187,7 +187,7 @@
     <string name="button_backup">پشتیبان‌گیری</string>
     <string name="button_restore">بازیابی</string>
     <string name="backup_restored">نسخه پشتیبان بازیابی شد</string>
-    <string name="timestamp_format_title">قالب کلید برچسب زمانی (Timestamp)</string>
+    <string name="timestamp_format_title">قالب کلید زمان</string>
     <string name="timestamp_description">می‌توانید کلید برچسب زمانی را با استفاده از یک چیدمان سفارشی دارای کلید \'timestamp\' یا کد کلید 10043- اضافه کنید</string>
     <string name="secondary_locale">تایپ چندزبانه</string>
     <string name="locales_with_dict">زبان‌های دارای واژه‌نامه</string>
@@ -207,10 +207,10 @@
     <string name="show_popup_keys_main">افزودن گزینه‌های بسیار رایج (پیش‌فرض)</string>
     <string name="show_popup_keys_more">افزودن گزینه‌های رایج</string>
     <string name="show_popup_keys_all">افزودن تمامی گزینه‌های موجود</string>
-    <string name="url_detection_title">تشخیص لینک (URL)</string>
+    <string name="url_detection_title">تشخیص نشانی اینترنتی</string>
     <string name="url_detection_summary">تلاش برای تشخیص URLها و موارد مشابه به عنوان یک کلمه واحد</string>
     <string name="language_and_layouts_title">زبان‌ها و چیدمان‌ها</string>
-    <string name="number_row_in_symbols">نمایش ردیف اعداد در بخش علائم (Symbols)</string>
+    <string name="number_row_in_symbols">نمایش ردیف اعداد در صفحه علائم</string>
     <string name="localized_number_row">بومی‌سازی ردیف اعداد</string>
     <string name="localized_number_row_summary">اولویت دادن به اعداد بومی (فارسی) نسبت به لاتین</string>
     <string name="number_row_hints">نمایش راهنما در ردیف اعداد</string>
@@ -334,7 +334,7 @@
     <string name="day_or_night_day">روز</string>
     <string name="day_or_night_night">شب</string>
     <string name="prefs_key_emoji_max_sdk">نادیده گرفتن نسخه ایموجی</string>
-    <string name="setup_step3_action">پیکربندی صفحه‌کلید</string>
+    <string name="setup_step3_action">باز کردن تنظیمات</string>
     <string name="dictionary_settings_category">واژه‌نامه‌ها</string>
     <string name="internal_dictionary_summary">واژه‌نامه اصلی داخلی</string>
     <string name="add_new_dictionary_title">افزودن واژه‌نامه از فایل</string>
@@ -353,12 +353,12 @@
     <string name="user_dict_settings_add_weight_value">وزن (اولویت):</string>
     <string name="user_dict_word_already_present">این کلمه از قبل در واژه‌نامه کاربر %s وجود دارد. لطفاً کلمه دیگری تایپ کنید.</string>
     <string name="user_dict_add_word_button">افزودن یک کلمه</string>
-    <string name="theme_style">سبک (Style)</string>
+    <string name="theme_style">سبک</string>
     <string name="icon_style">سبک آیکون‌ها</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">گرد</string>
     <string name="theme_colors">رنگ‌ها</string>
     <string name="theme_colors_night">رنگ‌ها (شب)</string>
-    <string name="theme_navbar">رنگی کردن نوار ناوبری (Navigation bar)</string>
+    <string name="theme_navbar">رنگی کردن نوار پایین صفحه</string>
     <string name="theme_name_light" tools:keep="@string/theme_name_light">روشن</string>
     <string name="theme_name_holo_white" tools:keep="@string/theme_name_holo_white">سفید هولو</string>
     <string name="theme_name_dark" tools:keep="@string/theme_name_dark">تیره</string>
@@ -389,7 +389,7 @@
     <string name="select_color_functional_key_background">پس‌زمینه کلید عملکردی</string>
     <string name="select_color_spacebar_background">پس‌زمینه کلید فاصله</string>
     <string name="select_color_spacebar_text">متن کلید فاصله</string>
-    <string name="select_color_accent">رنگ برجسته (Accent)</string>
+    <string name="select_color_accent">رنگ تأکیدی</string>
     <string name="select_color_gesture">ورودی اشاره‌ای</string>
     <string name="get_colors_message">می‌توانید رنگ‌ها را در %s پیدا کرده و به اشتراک بگذارید.</string>
     <string name="get_layouts_message">می‌توانید چیدمان‌ها را در %s پیدا کرده و به اشتراک بگذارید.</string>
@@ -399,9 +399,9 @@
     <string name="about_github_link">مشاهده در گیت‌هاب</string>
     <string name="about_wiki_link">رفتن به ویکی (Wiki)</string>
     <string name="about_wiki_link_description">ویکی می‌تواند توسط هر کاربر گیت‌هاب بهبود یابد!</string>
-    <string name="save_log">ذخیره گزارش (Log)</string>
+    <string name="save_log">ذخیره گزارش خطا</string>
     <string name="license">مجوز متن‌باز</string>
-    <string name="gnu_gpl">پروانه عمومی همگانی گنو (GNU GPL v3.0)</string>
+    <string name="gnu_gpl">پروانه عمومی همگانی گنو، نسخه ۳</string>
     <string name="dialog_close">بستن</string>
     <string name="text_tap_languages">برای باز کردن تنظیمات، روی زبان ضربه بزنید</string>
     <string name="settings_screen_appearance">ظاهر</string>
@@ -454,7 +454,7 @@
     <string name="delete_confirmation">آیا از حذف %s اطمینان دارید؟</string>
     <string name="name_invalid">نام نامعتبر است</string>
     <string name="custom_subtype">زبان سفارشی</string>
-    <string name="landscape">افقی (Landscape)</string>
+    <string name="landscape">افقی</string>
     <string name="folded">تاشو بسته (Folded)</string>
     <string name="emoji_search_title">جستجوی ایموجی</string>
     <string name="search_field_placeholder">جستجو</string>
@@ -546,4 +546,9 @@
     <string name="gesture_data_add_key">افزودن کلید نوار ابزار</string>
     <string name="gesture_data_no_known_dict">جمع‌آوری در پس‌زمینه فقط کلماتی را جمع‌آوری می‌کند که از واژه‌نامه‌های داخلی برنامه یا واژه‌نامه‌های موجود در &lt;a href=%s&gt;مخزن واژه‌نامه‌ها&lt;/a&gt; می‌آیند. در حال حاضر هیچ واژه‌نامه‌ای از این نوع فعال ندارید.</string>
     <string name="gesture_data_swipe_o_scope">ابزار مصورسازی داده‌های اشاره‌ای: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
+    <!-- Persian Dictation: strings that fell back to English -->
+    <string name="accent_shifted_icon">آیکون شیفت با رنگ تأکیدی</string>
+    <string name="show_dpad_key">کلید جهت‌نما</string>
+    <string name="recent_emojis_cleared">ایموجی‌های اخیر پاک شد</string>
+    <string name="prefs_enable_hardware_keyboard">پشتیبانی از کیبورد سخت‌افزاری</string>
 </resources>

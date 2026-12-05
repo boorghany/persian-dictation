@@ -9,6 +9,7 @@ package helium314.keyboard.keyboard.internal;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.graphics.Paint.Align;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -73,7 +74,7 @@ public class GestureFloatingTextDrawingPreview extends AbstractDrawingPreview {
             mPaint.setAntiAlias(true);
             mPaint.setTextAlign(Align.CENTER);
             mPaint.setTextSize(mGesturePreviewTextSize);
-            mPaint.setTypeface(KeyboardTypeface.customTypeface());
+            mPaint.setTypeface(KeyboardTypeface.resolve(null, Typeface.DEFAULT)); // Persian Dictation: Vazirmatn by default
             mPaint.setColor(mGesturePreviewTextColor);
             return mPaint;
         }

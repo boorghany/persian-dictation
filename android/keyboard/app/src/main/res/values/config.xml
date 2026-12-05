@@ -28,37 +28,37 @@
 
     <fraction name="config_keyboard_top_padding_holo">2.335%p</fraction>
     <fraction name="config_keyboard_bottom_padding_holo">4.669%p</fraction>
-    <fraction name="config_key_vertical_gap_holo">3.527%p</fraction>
-    <fraction name="config_key_horizontal_gap_holo">1.089%p</fraction>
+    <fraction name="config_key_vertical_gap_holo">2.6%p</fraction> <!-- Persian Dictation: was 3.527%p -->
+    <fraction name="config_key_horizontal_gap_holo">1.6%p</fraction> <!-- Persian Dictation: was 1.089%p -->
     <!-- config_popup_keys_keyboard_key_height x -0.5 -->
     <dimen name="config_popup_keys_keyboard_vertical_correction_holo">-26.4dp</dimen>
     <dimen name="config_key_preview_offset_holo">40.0dp</dimen>
     <dimen name="config_key_preview_offset_lxx">0dp</dimen>
-    <fraction name="config_key_preview_text_ratio">82%</fraction>
+    <fraction name="config_key_preview_text_ratio">70%</fraction> <!-- Persian Dictation: was 82% -->
     <fraction name="config_key_letter_ratio_holo">55%</fraction>
     <fraction name="config_key_letter_ratio_lxx">55%</fraction>
     <fraction name="config_key_large_letter_ratio_holo">65%</fraction>
     <fraction name="config_key_large_letter_ratio_lxx">90%</fraction>
-    <fraction name="config_key_label_ratio_holo">34%</fraction>
-    <fraction name="config_key_label_ratio_lxx">34%</fraction>
-    <fraction name="config_key_hint_letter_ratio_holo">25%</fraction>
-    <fraction name="config_key_hint_letter_ratio_lxx">25%</fraction>
+    <fraction name="config_key_label_ratio_holo">30%</fraction> <!-- Persian Dictation: was 34% -->
+    <fraction name="config_key_label_ratio_lxx">30%</fraction> <!-- Persian Dictation: was 34% -->
+    <fraction name="config_key_hint_letter_ratio_holo">28%</fraction> <!-- Persian Dictation: was 25% -->
+    <fraction name="config_key_hint_letter_ratio_lxx">28%</fraction> <!-- Persian Dictation: was 25% -->
     <fraction name="config_key_hint_label_ratio_holo">44%</fraction>
     <fraction name="config_key_hint_label_ratio_lxx">30%</fraction>
     <fraction name="config_key_shifted_letter_hint_ratio_holo">35%</fraction>
     <fraction name="config_key_shifted_letter_hint_ratio_lxx">35%</fraction>
-    <fraction name="config_language_on_spacebar_text_ratio">33.735%</fraction>
-    <dimen name="config_key_hint_letter_padding">1dp</dimen>
+    <fraction name="config_language_on_spacebar_text_ratio">30%</fraction> <!-- Persian Dictation: was 33.735% -->
+    <dimen name="config_key_hint_letter_padding">3dp</dimen> <!-- Persian Dictation: was 1dp -->
     <dimen name="config_key_shifted_letter_hint_padding">2dp</dimen>
 
-    <dimen name="config_suggestions_strip_height">40dp</dimen>
+    <dimen name="config_suggestions_strip_height">44dp</dimen> <!-- Persian Dictation: was 40dp -->
     <dimen name="config_suggestions_strip_edge_key_width">36dp</dimen>
     <dimen name="config_more_suggestions_row_height">40dp</dimen>
     <integer name="config_max_more_suggestions_row">6</integer>
     <fraction name="config_min_more_suggestions_width">90%</fraction>
     <dimen name="config_suggestion_min_width">44dp</dimen>
     <dimen name="config_suggestion_text_horizontal_padding">6dp</dimen>
-    <dimen name="config_suggestion_text_size">18dp</dimen>
+    <dimen name="config_suggestion_text_size">16dp</dimen> <!-- Persian Dictation: was 18dp -->
     <dimen name="config_more_suggestions_hint_text_size">27dp</dimen>
 
     <!-- Gesture floating preview text parameters -->
