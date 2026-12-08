@@ -80,6 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Ask for Accessibility up front so the first dictation just works.
         let trusted = TextInserter.isTrusted(prompt: true)
         DiagnosticsLog.write("launch accessibilityTrusted=\(trusted) postEventAccess=\(CGPreflightPostEventAccess()) parent=\(getppid())")
+        UserPasteWatch.prepare()
     }
 
     private func buildMenu() -> NSMenu {

@@ -49,6 +49,7 @@ enum TextInserter {
         }
         let pasteboard = NSPasteboard.general
         restore?.cancel()
+        UserPasteWatch.disable()
         if saved == nil { saved = snapshot(pasteboard) }
 
         // The text is provided lazily, so we learn when the target app actually reads it. Browsers
@@ -83,26 +84,46 @@ enum TextInserter {
 
     private static func scheduleRestore(at time: Date, changeCount: Int, unread: Bool = false) {
         restore?.cancel()
-        let work = DispatchWorkItem {
-            restore = nil
-            provider = nil
-            let pasteboard = NSPasteboard.general
-            defer { saved = nil }
-            if unread {
-                DiagnosticsLog.verbose("paste never read; restoring the clipboard")
-                // The paste didn't happen, so don't press Enter: it would send the message without it.
-                if !readWaiters.isEmpty { DiagnosticsLog.write("paste never read; not pressing Enter") }
-                readWaiters = []
-                Self.unread = false
-                if returnPending { DispatchQueue.main.async { returnDone() } }
-            }
-            // Don't clobber something the user copied in the meantime.
-            guard pasteboard.changeCount == changeCount, let saved else { return }
-            pasteboard.clearContents()
-            if !saved.isEmpty { pasteboard.writeObjects(saved) }
-        }
+        restoreChangeCount = changeCount
+        let work = DispatchWorkItem { restoreClipboard(changeCount: changeCount, unread: unread) }
         restore = work
+        // The app has read the paste: from now on the user's own ⌘V means they want their clipboard.
+        if !unread { UserPasteWatch.enable() }
         DispatchQueue.main.asyncAfter(deadline: .now() + max(0, time.timeIntervalSinceNow), execute: work)
+    }
+
+    private static var restoreChangeCount = 0
+
+    /// The user pressed ⌘V themselves while our text was still on the clipboard and the target app
+    /// had already read our paste. They copied something before dictating and want that pasted, not
+    /// the dictated text a second time (the user's report: Enter, then ⌘V at once pasted the dictation
+    /// again, because the clipboard came back only 1.5 s after our paste). Runs inside the event tap,
+    /// before the key reaches the app, so the app reads the restored clipboard.
+    fileprivate static func userPressedPaste() {
+        guard let work = restore, !unread, saved != nil else { return }
+        work.cancel()
+        DiagnosticsLog.write("user pressed ⌘V; restoring the clipboard now")
+        restoreClipboard(changeCount: restoreChangeCount, unread: false)
+    }
+
+    private static func restoreClipboard(changeCount: Int, unread: Bool) {
+        UserPasteWatch.disable()
+        restore = nil
+        provider = nil
+        let pasteboard = NSPasteboard.general
+        defer { saved = nil }
+        if unread {
+            DiagnosticsLog.verbose("paste never read; restoring the clipboard")
+            // The paste didn't happen, so don't press Enter: it would send the message without it.
+            if !readWaiters.isEmpty { DiagnosticsLog.write("paste never read; not pressing Enter") }
+            readWaiters = []
+            Self.unread = false
+            if returnPending { DispatchQueue.main.async { returnDone() } }
+        }
+        // Don't clobber something the user copied in the meantime.
+        guard pasteboard.changeCount == changeCount, let saved else { return }
+        pasteboard.clearContents()
+        if !saved.isEmpty { pasteboard.writeObjects(saved) }
     }
 
     private static func snapshot(_ pasteboard: NSPasteboard) -> [NSPasteboardItem] {
@@ -163,6 +184,9 @@ enum TextInserter {
         let up = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: false)
         down?.flags = flags
         up?.flags = flags
+        // Marked, so the ⌘V watch can tell our own keys from the user's.
+        down?.setIntegerValueField(.eventSourceUserData, value: UserPasteWatch.marker)
+        up?.setIntegerValueField(.eventSourceUserData, value: UserPasteWatch.marker)
         down?.post(tap: .cghidEventTap)
         up?.post(tap: .cghidEventTap)
     }
@@ -182,5 +206,72 @@ private final class PasteProvider: NSObject, NSPasteboardItemDataProvider {
         item.setString(text, forType: type)
         let now = Date()
         DispatchQueue.main.async { self.onRead(now) }
+    }
+}
+
+/// Watches for the user's own ⌘V while a clipboard restore is pending ([TextInserter.userPressedPaste]).
+/// An active event tap on the main run loop, enabled only during that window (≤ 5 s after a paste), so
+/// the rest of the time no key passes through us. Needs the Accessibility permission, which pasting
+/// needs anyway; without it the clipboard is simply restored on the timer as before.
+enum UserPasteWatch {
+    /// `eventSourceUserData` of the keys we post ourselves ('PDCT').
+    static let marker: Int64 = 0x5044_4354
+
+    private static var tap: CFMachPort?
+    private static var wanted = false
+    private static var loggedFailure = false
+
+    /// Creates the (disabled) tap; called at launch so the log says whether it works.
+    static func prepare() {
+        guard tap == nil, TextInserter.isTrusted(prompt: false) else { return }
+        let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
+        guard let port = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
+                                           options: .defaultTap, eventsOfInterest: mask,
+                                           callback: { _, type, event, _ in
+            UserPasteWatch.handle(type, event)
+            return Unmanaged.passUnretained(event)
+        }, userInfo: nil) else {
+            if !loggedFailure { DiagnosticsLog.write("⌘V watch unavailable (event tap refused)") }
+            loggedFailure = true
+            return
+        }
+        CGEvent.tapEnable(tap: port, enable: false)
+        let source = CFMachPortCreateRunLoopSource(nil, port, 0)
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        tap = port
+        DiagnosticsLog.write("⌘V watch ready")
+    }
+
+    static func enable() {
+        wanted = true
+        prepare()
+        if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+    }
+
+    static func disable() {
+        wanted = false
+        if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
+    }
+
+    private static func handle(_ type: CGEventType, _ event: CGEvent) {
+        switch type {
+        case .tapDisabledByTimeout:
+            if wanted, let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+        case .keyDown:
+            guard wanted, event.flags.contains(.maskCommand), !event.flags.contains(.maskControl),
+                  event.getIntegerValueField(.eventSourceUserData) != marker, isV(event) else { return }
+            TextInserter.userPressedPaste()
+        default:
+            break
+        }
+    }
+
+    /// V on QWERTY-based layouts (Persian included) is key code 9; other Latin layouts by character.
+    private static func isV(_ event: CGEvent) -> Bool {
+        if event.getIntegerValueField(.keyboardEventKeycode) == 9 { return true }
+        var length = 0
+        var chars = [UniChar](repeating: 0, count: 4)
+        event.keyboardGetUnicodeString(maxStringLength: 4, actualStringLength: &length, unicodeString: &chars)
+        return length == 1 && (chars[0] == 0x76 || chars[0] == 0x56)
     }
 }
