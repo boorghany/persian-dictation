@@ -299,6 +299,7 @@ object WinThread {
             input.input.ki.wScan = com.sun.jna.platform.win32.WinDef.WORD(0)
             input.input.ki.dwFlags = com.sun.jna.platform.win32.WinDef.DWORD(if (up) 2L else 0L) // KEYEVENTF_KEYUP
             input.input.ki.time = com.sun.jna.platform.win32.WinDef.DWORD(0)
+            input.input.ki.dwExtraInfo = BaseTSD.ULONG_PTR(INPUT_MARKER)
             input.write()
         }
         val sent = user32.SendInput(com.sun.jna.platform.win32.WinDef.DWORD(inputs.size.toLong()), inputs.toTypedArray(), inputs[0].size())
@@ -306,5 +307,40 @@ object WinThread {
     }
 
     fun sendCtrlV() = sendKeys(VK_CONTROL, VK_V)
+
+    /** `dwExtraInfo` of the keys we send ourselves ('PDCT'), so the paste watch can tell them from the user's. */
+    private const val INPUT_MARKER = 0x50444354L
+    private const val WM_KEYDOWN = 0x0100
+
+    private var pasteHook: WinUser.HHOOK? = null
+    private var pasteHookFailureLogged = false
+    // Kept in a field so the JNA callback isn't garbage collected.
+    private val pasteHookProc = WinUser.LowLevelKeyboardProc { nCode, wParam, info ->
+        if (nCode >= 0 && wParam.toInt() == WM_KEYDOWN && info.vkCode == VK_V &&
+            info.dwExtraInfo.toLong() != INPUT_MARKER && keyHeld(VK_CONTROL) && !keyHeld(VK_MENU)) {
+            try { Paster.userPressedPaste() } catch (e: Throwable) { Log.write("paste watch failed: $e") }
+        }
+        user32.CallNextHookEx(pasteHook, nCode, wParam, LPARAM(Pointer.nativeValue(info.pointer)))
+    }
+
+    /**
+     * A low-level keyboard hook that sees the user's own Ctrl+V while a clipboard restore is pending
+     * ([Paster.userPressedPaste]). Installed only for that window (≤ 5 s after a paste), so the rest of
+     * the time no key passes through us. On this thread only: the hook runs inside its message loop.
+     */
+    fun watchUserPaste(on: Boolean) {
+        if (on && pasteHook == null) {
+            pasteHook = user32.SetWindowsHookEx(WinUser.WH_KEYBOARD_LL, pasteHookProc, Kernel32.INSTANCE.GetModuleHandle(null), 0)
+            if (pasteHook == null && !pasteHookFailureLogged) {
+                pasteHookFailureLogged = true
+                Log.write("Ctrl+V watch unavailable (error ${Kernel32.INSTANCE.GetLastError()})")
+            }
+        } else if (!on && pasteHook != null) {
+            user32.UnhookWindowsHookEx(pasteHook)
+            pasteHook = null
+        }
+    }
+
+    private fun keyHeld(vk: Int) = user32.GetAsyncKeyState(vk).toInt() and 0x8000 != 0
     fun sendReturn() = sendKeys(VK_RETURN)
 }

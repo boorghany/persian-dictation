@@ -65,6 +65,7 @@ object Paster {
             return
         }
         restore?.cancel()
+        WinThread.watchUserPaste(false)
         if (saved == null) saved = snapshot()
         if (!open()) {
             Log.write("paste failed: the clipboard is busy")
@@ -128,6 +129,23 @@ object Paster {
         readWaiters.clear()
         if (waiters.isNotEmpty()) WinThread.after(INSERT_DELAY) { waiters.forEach { it() } }
         scheduleRestore(maxOf(sentAt + MINIMUM_HOLD, at + AFTER_READ), unread = false)
+        // The app has read the paste: from now on the user's own Ctrl+V means they want their clipboard.
+        WinThread.watchUserPaste(true)
+    }
+
+    /**
+     * The user pressed Ctrl+V themselves while our text was still on the clipboard and the target app had
+     * already read our paste. They copied something before dictating and want that, not the dictation a
+     * second time (reported on the Mac: Enter, then the paste shortcut at once, pasted the dictated text
+     * again, since the clipboard came back only 1.5 s after our paste). Called from the keyboard hook,
+     * before the key reaches the app, so the app reads the restored clipboard.
+     */
+    fun userPressedPaste() {
+        val pending = restore ?: return
+        if (unread || saved == null) return
+        pending.cancel()
+        Log.write("user pressed Ctrl+V; restoring the clipboard now")
+        restoreNow(false)
     }
 
     private fun scheduleRestore(at: Long, unread: Boolean) {
@@ -137,6 +155,7 @@ object Paster {
 
     private fun restoreNow(wasUnread: Boolean) {
         restore = null
+        WinThread.watchUserPaste(false)
         if (wasUnread) {
             Log.verbose { "paste never read; restoring the clipboard" }
             // The paste didn't happen, so don't press Enter: it would send the message without it.

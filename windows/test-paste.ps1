@@ -4,8 +4,10 @@
 # -Mic: dictates from the real microphone for -Seconds (play speech to it meanwhile).
 # -Finals: a UTF-8 file with one "final" per line, each handed to the app with `--paste-test` (no network).
 # Target: a plain WinForms text box (target.ps1; Windows 11 Notepad restores unsaved tabs, which mixes runs).
+# -UserPasteAfterMs N (with -Finals): N ms after each final, press Ctrl+V like the user would; their own
+#       clipboard ('USER-CLIP-123') must land, not the dictated text again.
 # Prints what landed in it and whether the user's clipboard came back.
-param([string]$Wav, [string]$Finals, [switch]$Mic, [int]$Seconds = 20)
+param([string]$Wav, [string]$Finals, [switch]$Mic, [int]$Seconds = 20, [int]$UserPasteAfterMs = -1)
 $ErrorActionPreference = 'Stop'
 $exe = Join-Path $env:LOCALAPPDATA 'Programs\Persian Dictation\Persian Dictation.exe'
 $data = Join-Path $env:LOCALAPPDATA 'Persian Dictation'
@@ -34,7 +36,19 @@ try {
         foreach ($line in Get-Content $Finals -Encoding UTF8) {
             $tmp = Join-Path $env:TEMP "pd-final-$i.txt"; $i++
             [IO.File]::WriteAllText($tmp, $line, (New-Object Text.UTF8Encoding $false))
+            $log = Join-Path $data 'PersianDictation.log'
+            $before = @(Select-String -Path $log -Pattern 'paste test \(' -ErrorAction SilentlyContinue).Count
             & $exe --paste-test "@$tmp"
+            if ($UserPasteAfterMs -ge 0) {
+                # The second launch that hands the text over takes seconds (JVM start) and `&` doesn't wait
+                # for a GUI exe: wait until the running app logged it, then for the paste itself.
+                $deadline = (Get-Date).AddSeconds(15)
+                while ((Get-Date) -lt $deadline -and @(Select-String -Path $log -Pattern 'paste test \(').Count -le $before) {
+                    Start-Sleep -Milliseconds 50
+                }
+                Start-Sleep -Milliseconds $UserPasteAfterMs
+                & (Join-Path $PSScriptRoot 'keys.ps1') -Keys 'Ctrl+V'
+            }
             Start-Sleep -Milliseconds 700
         }
     }

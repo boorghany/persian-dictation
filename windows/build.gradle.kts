@@ -10,7 +10,7 @@ kotlin {
 }
 
 /** Set by hand for every change (shared sequence with the Mac and Android apps, see CLAUDE.md). */
-val appVersion = "1.0.4"
+val appVersion = "1.0.7"
 val buildNumber = file("build-number.txt").takeIf { it.exists() }?.readText()?.trim() ?: "0"
 
 dependencies {
