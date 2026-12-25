@@ -217,6 +217,8 @@ SDK at `/opt/homebrew/share/android-commandlinetools`, compileSdk/targetSdk 35, 
   `AudioBuffer` ring), `PrefixDropRepair.kt`, `SpokenPunctuation.kt`, `WavRecorder.kt`. Unit tests in
   `core/src/test` (punctuation, repair, buffer).
 - `replay/` — Mac CLI that streams a recording through `core` in real time.
+- `stream/` — server CLI: recognizes PCM from stdin as it arrives and prints JSON lines (interim, final, done);
+  Agentic Harmony's hub runs it for its console's voice button.
 - `app/` — `VoiceInputService` (the IME), `SetupActivity` (launcher), `AppEnvironment.kt`
   (`Settings`, `AppLog`, `MicCapture`, `versionDisplay`), `DiagnosticsExport` + `DiagnosticsProvider`
   (setup screen **Share diagnostics**: zips info.txt + everything in the files dir except `test-input.wav`,
